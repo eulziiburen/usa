@@ -64,6 +64,39 @@ nav a:hover{background:var(--soft);color:var(--brand)}
 .cartbtn b{background:var(--red);color:#fff;min-width:30px;height:30px;border-radius:999px;display:inline-grid;place-items:center;padding:0 8px;font-size:14px}
 .cartbtn b.bump{animation:bump .35s}
 @keyframes bump{50%{transform:scale(1.3)}}
+.hbtns{display:flex;gap:8px;align-items:center}
+.acct{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;transition:border-color .15s,color .15s}
+.acct:hover{border-color:var(--brand);color:var(--brand)}
+.acct svg{width:20px;height:20px}
+.acct.in{padding-left:6px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;text-transform:uppercase}
+@media(max-width:520px){.acct .lbl{display:none}.acct{padding:0 12px}.acct.in{padding:0 6px}}
+
+/* Auth dialog */
+dialog.auth{border:0;border-radius:24px;padding:0;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
+dialog.auth::backdrop{background:rgba(5,12,28,.5);backdrop-filter:blur(3px)}
+.ahead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0}
+.abody{padding:16px 20px 24px;display:grid;gap:12px}
+.abody label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--grey)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{border:0;background:transparent;min-height:40px;border-radius:999px;font-weight:700;color:var(--grey)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
+.gbtn:hover{border-color:var(--brand)}
+.gbtn svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:12px;color:var(--grey);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.aerr{color:var(--red);font-size:14px;font-weight:600}
+.aerr:empty{display:none}
+.aok{color:#16a34a;font-size:14px;font-weight:600}
+.aok:empty{display:none}
+.linkbtn{border:0;background:none;color:var(--brand);font-weight:600;padding:0;justify-self:start;font-size:14px}
+.who{display:flex;gap:14px;align-items:center;padding:14px;background:var(--soft);border-radius:16px}
+.who .av{width:48px;height:48px;font-size:20px}
+.orders{display:grid;gap:10px;max-height:320px;overflow:auto}
+.order{padding:12px 14px;border:1px solid var(--line);border-radius:14px;font-size:14px;display:grid;gap:2px}
+.order strong{display:flex;justify-content:space-between;gap:10px}
+.btn[disabled]{opacity:.6;pointer-events:none}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:2px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
@@ -243,7 +276,10 @@ form.co{display:grid;gap:10px;margin-top:6px}
       <a href="#track">Ачаа хянах</a>
       <a href="#faq">Асуулт</a>
     </nav>
+    <div class="hbtns">
+    <button class="acct" id="acctBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Нэвтрэх</span></button>
     <button class="cartbtn" id="openCart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>Сагс <b id="count">0</b></button>
+    </div>
   </div>
 </header>
 
@@ -394,6 +430,10 @@ form.co{display:grid;gap:10px;margin-top:6px}
   <div class="lines" id="lines"></div>
   <div class="dfoot" id="dfoot"></div>
 </aside>
+<dialog class="auth" id="auth" aria-labelledby="authTitle">
+  <div class="ahead"><h3 id="authTitle">Нэвтрэх</h3><button class="x" type="button" id="authClose" aria-label="Хаах">×</button></div>
+  <div class="abody" id="authBody"></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -567,6 +607,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'tBtn') renderTrack($('tCode').value.trim());
 });
 $('shade').addEventListener('click', () => setOpen(false));
+document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name && !st.form.fName){ st.form.fName = u.name; renderCart(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
 $('q').addEventListener('input', e => { st.q = e.target.value; renderGrid(); snap(); });
 $('sort').addEventListener('change', e => { st.sort = e.target.value; renderGrid(); snap(); });
@@ -585,7 +626,10 @@ $('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.i
 $('dfoot').addEventListener('submit', e => {
   e.preventDefault();
   const T = totals();
-  $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: захиалга хаашаа ч илгээгдээгүй, төлбөр авагдаагүй.</p></div>`;
+  const items = T.ids.map(id => { const p = prod(id); return {t:p.t, qty:st.cart[id], price:p.mnt || cost(p.usd, p.kg)}; });
+  document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty,
+    name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:$('fPay').value}}));
+  $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Нэвтэрсэн бол захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдана.</p></div>`;
   $('dfoot').innerHTML = '<button class="btn" type="button" id="closeCart">Дэлгүүр рүү буцах</button>';
   st.cart = {}; st.custom = {}; st.form = {}; save(); $('count').textContent = 0; renderGrid(); snap();
 });
@@ -602,6 +646,168 @@ function start(d){
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
+</script>
+
+<script type="module">
+// ===== Firebase тохиргоо =====
+// Firebase console → Project settings → Your apps → Web app → "firebaseConfig" доторх утгуудыг энд хуулна.
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+// ============================
+
+const V = '10.12.2', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
+const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const ERR = {
+  'auth/invalid-credential':'Имэйл эсвэл нууц үг буруу байна.',
+  'auth/wrong-password':'Имэйл эсвэл нууц үг буруу байна.',
+  'auth/user-not-found':'Ийм имэйлтэй бүртгэл олдсонгүй.',
+  'auth/email-already-in-use':'Энэ имэйлээр бүртгэл аль хэдийн үүссэн байна.',
+  'auth/weak-password':'Нууц үг хамгийн багадаа 6 тэмдэгт байх ёстой.',
+  'auth/invalid-email':'Имэйл хаяг буруу байна.',
+  'auth/missing-password':'Нууц үгээ оруулна уу.',
+  'auth/too-many-requests':'Хэт олон оролдлого хийлээ. Түр хүлээгээд дахин оролдоно уу.',
+  'auth/network-request-failed':'Интернэт холболтоо шалгана уу.',
+  'auth/unauthorized-domain':'Энэ сайтын домэйныг Firebase-д зөвшөөрөөгүй байна.',
+  'auth/operation-not-allowed':'Энэ нэвтрэх аргыг Firebase-д идэвхжүүлээгүй байна.'
+};
+const errMsg = e => ERR[e?.code] || (e?.code === 'auth/popup-closed-by-user' || e?.code === 'auth/cancelled-popup-request' ? '' : 'Алдаа гарлаа: ' + (e?.code || e?.message || e));
+
+const dlg = $('auth');
+let mode = 'login', user = null, fb = null;
+
+function open(m){ mode = m || (user ? 'account' : 'login'); render(); if (!dlg.open) dlg.showModal(); }
+$('acctBtn').addEventListener('click', () => open());
+$('authClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+function renderBtn(){
+  const b = $('acctBtn');
+  if (user){
+    const nm = user.displayName || user.email.split('@')[0];
+    b.classList.add('in');
+    b.innerHTML = `<span class="av">${esc(nm[0])}</span><span class="lbl">${esc(nm.split(' ')[0])}</span>`;
+  } else {
+    b.classList.remove('in');
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Нэвтрэх</span>';
+  }
+}
+
+function render(){
+  const body = $('authBody'), title = $('authTitle');
+  if (!fb){
+    title.textContent = 'Нэвтрэх';
+    body.innerHTML = `<p>Нэвтрэх систем удахгүй нээгдэнэ.</p><p class="small">Сайтын эзэн: <code>index.html</code> доторх <code>firebaseConfig</code>-д Firebase тохиргоогоо оруулна уу.</p>`;
+    return;
+  }
+  if (mode === 'account' && user){
+    const nm = user.displayName || user.email.split('@')[0];
+    title.textContent = 'Миний бүртгэл';
+    body.innerHTML = `<div class="who"><span class="av">${esc(nm[0])}</span><div><strong>${esc(nm)}</strong><div class="small">${esc(user.email)}</div></div></div>
+      <h3 style="font-size:16px;margin-top:6px">Миний захиалгууд</h3>
+      <div class="orders" id="orders"><p class="small">Ачаалж байна…</p></div>
+      <button class="btn" type="button" id="logout" style="background:transparent;color:var(--ink);border-color:var(--line)">Гарах</button>`;
+    $('logout').onclick = async () => { await fb.signOut(fb.auth); dlg.close(); toast('Гарлаа'); };
+    loadOrders();
+    return;
+  }
+  if (mode === 'reset'){
+    title.textContent = 'Нууц үг сэргээх';
+    body.innerHTML = `<p class="small">Имэйлээ оруулбал нууц үг шинэчлэх холбоос илгээнэ.</p>
+      <form id="af" class="abody" style="padding:0"><label>Имэйл<input id="aEmail" type="email" required autocomplete="email"></label>
+      <p class="aerr" id="aErr"></p><p class="aok" id="aOk"></p>
+      <button class="btn red" type="submit">Холбоос илгээх</button></form>
+      <button class="linkbtn" type="button" id="back">← Нэвтрэх рүү буцах</button>`;
+    $('back').onclick = () => { mode = 'login'; render(); };
+    $('af').onsubmit = async e => {
+      e.preventDefault(); $('aErr').textContent = ''; $('aOk').textContent = '';
+      try { await fb.sendPasswordResetEmail(fb.auth, $('aEmail').value.trim()); $('aOk').textContent = 'Холбоос илгээлээ. Имэйлээ шалгана уу.'; }
+      catch(err){ $('aErr').textContent = errMsg(err); }
+    };
+    return;
+  }
+  const up = mode === 'signup';
+  title.textContent = up ? 'Бүртгүүлэх' : 'Нэвтрэх';
+  body.innerHTML = `<div class="tabs" role="tablist"><button type="button" role="tab" aria-selected="${!up}" data-m="login">Нэвтрэх</button><button type="button" role="tab" aria-selected="${up}" data-m="signup">Бүртгүүлэх</button></div>
+    <button class="gbtn" type="button" id="gBtn">${G}Google-ээр ${up ? 'бүртгүүлэх' : 'нэвтрэх'}</button>
+    <div class="or">эсвэл имэйлээр</div>
+    <form id="af" class="abody" style="padding:0">
+      ${up ? '<label>Нэр<input id="aName" required autocomplete="name"></label>' : ''}
+      <label>Имэйл<input id="aEmail" type="email" required autocomplete="email"></label>
+      <label>Нууц үг<input id="aPass" type="password" required minlength="6" autocomplete="${up ? 'new-password' : 'current-password'}"></label>
+      <p class="aerr" id="aErr"></p>
+      <button class="btn red" type="submit" id="aSubmit">${up ? 'Бүртгүүлэх' : 'Нэвтрэх'}</button>
+    </form>
+    ${up ? '' : '<button class="linkbtn" type="button" id="forgot">Нууц үгээ мартсан уу?</button>'}`;
+  body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+  if (!up) $('forgot').onclick = () => { mode = 'reset'; render(); };
+  $('gBtn').onclick = async () => {
+    $('aErr').textContent = '';
+    try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); dlg.close(); toast('Амжилттай нэвтэрлээ'); }
+    catch(err){ $('aErr').textContent = errMsg(err); }
+  };
+  $('af').onsubmit = async e => {
+    e.preventDefault(); $('aErr').textContent = '';
+    const btn = $('aSubmit'); btn.disabled = true;
+    const email = $('aEmail').value.trim(), pass = $('aPass').value;
+    try {
+      if (up){
+        const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, pass);
+        await fb.updateProfile(cred.user, {displayName: $('aName').value.trim()});
+        user = fb.auth.currentUser; renderBtn(); announce();
+        toast('Бүртгэл үүслээ');
+      } else {
+        await fb.signInWithEmailAndPassword(fb.auth, email, pass);
+        toast('Амжилттай нэвтэрлээ');
+      }
+      dlg.close();
+    } catch(err){ $('aErr').textContent = errMsg(err); btn.disabled = false; }
+  };
+}
+
+async function loadOrders(){
+  const box = $('orders'); if (!box) return;
+  try {
+    const q = fb.query(fb.collection(fb.db, 'orders'), fb.where('uid', '==', user.uid));
+    const snap = await fb.getDocs(q);
+    const list = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    box.innerHTML = list.length ? list.map(o => `<div class="order"><strong><span>#${esc(o.id.slice(0, 6).toUpperCase())}</span><span>${fmt(o.total || 0)}</span></strong>
+      <span class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('mn-MN') : ''} · ${o.qty || 0} бараа · ${esc(o.status || 'Захиалга авсан')}</span>
+      <span class="small">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join(', ')}</span></div>`).join('')
+      : '<p class="small">Одоогоор захиалга алга.</p>';
+  } catch(err){ box.innerHTML = `<p class="aerr">Захиалга ачаалж чадсангүй (${esc(err.code || err.message)}).</p>`; }
+}
+
+function announce(){
+  document.dispatchEvent(new CustomEvent('eb:user', {detail: user ? {uid:user.uid, name:user.displayName || '', email:user.email} : null}));
+}
+
+document.addEventListener('eb:order', async e => {
+  if (!fb || !user) return;
+  try {
+    await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status:'Захиалга авсан', createdAt:fb.serverTimestamp()});
+    toast('Захиалга таны бүртгэлд хадгалагдлаа');
+  } catch(err){ toast('Захиалга хадгалж чадсангүй'); console.error(err); }
+});
+
+async function init(){
+  if (!firebaseConfig.apiKey) return;
+  try {
+    const [app, auth, fs] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
+    const a = app.initializeApp(firebaseConfig);
+    fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
+    fb.auth.languageCode = 'mn';
+    auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); });
+  } catch(err){ console.error('Firebase ачаалж чадсангүй', err); }
+}
+init();
 </script>
 </body>
 </html>
