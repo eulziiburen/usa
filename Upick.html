@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U-Pick</title>
+<meta name="claude:search" content="АНУ-аас бараа захиалж Монголд хүргэдэг онлайн дэлгүүр. Электрон бараа, хувцас, гутал, витамин, гоо сайхан, хүүхдийн барааг ангиллаар үзэж сагсална; дурын линкээр захиалах үнийн тооцоолуур, ачааны хяналттай. Цагаан дэвсгэр, хар хөх, улаан өнгөтэй, ачааны онгоцны зурагтай карго дэлгүүр.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f5f7fb,#090f1d);
+  --card:light-dark(#fff,#101a2e);
+  --ink:light-dark(#0b1220,#eef2f8);
+  --navy:#0a3161;--brand:#1d6fe0;--red:#d7193a;
+  --grey:light-dark(#5c6677,#9aa4b5);
+  --line:light-dark(#e3e8f0,#1f2b42);
+  --soft:light-dark(#edf2fa,#15213a);
+  --r:18px;
+  --sh:0 1px 2px rgba(10,30,70,.05),0 8px 24px rgba(10,30,70,.07);
+  --sh2:0 2px 6px rgba(10,30,70,.08),0 22px 44px rgba(10,30,70,.16);
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,58px);letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.6vw,38px)}
+h3{font-size:18px}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.small{font-size:13px;color:var(--grey)}
+.kick{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.lead{color:var(--grey);font-size:17px;max-width:36em;margin-top:12px}
+.head{margin-bottom:28px}
+
+/* Header */
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:72px;flex-wrap:wrap;padding-inline:max(5vw,16px);max-width:calc(1240px + 10vw)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--brand)}
+footer .logo{color:#7fb2ff}
+.logo .mark{width:42px;height:42px;flex:none;filter:drop-shadow(0 4px 8px rgba(21,87,214,.35))}
+.wm{display:grid;line-height:1;gap:4px}
+.wn{display:flex;align-items:center;font-size:26px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;transform:skewX(-8deg)}
+.wn b{font-weight:900}
+.wn i{display:inline-block;width:10px;height:5px;border-radius:3px;background:currentColor;margin:3px 3px 0}
+.wm small{font-size:12px;font-weight:600;color:var(--grey)}
+footer .wm small{color:rgba(255,255,255,.7)}
+nav{display:flex;gap:4px;flex:1;justify-content:center}
+nav a{text-decoration:none;font-weight:600;font-size:15px;padding:9px 14px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+nav a:hover{background:var(--soft);color:var(--brand)}
+.cartbtn{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 8px 0 16px;border:0;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(10,49,97,.28);transition:transform .15s}
+.cartbtn:hover{transform:translateY(-1px)}
+.cartbtn svg{width:20px;height:20px}
+.cartbtn b{background:var(--red);color:#fff;min-width:30px;height:30px;border-radius:999px;display:inline-grid;place-items:center;padding:0 8px;font-size:14px}
+.cartbtn b.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.3)}}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border:2px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(10,49,97,.25)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.red:hover{box-shadow:0 10px 22px rgba(215,25,58,.35)}
+.btn.out{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.4)}
+.btn.out:hover{background:rgba(255,255,255,.16)}
+
+/* Hero */
+.hero{position:relative;color:#fff;background:radial-gradient(900px 480px at 85% -10%,#2a6fdb 0,transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(215,25,58,.35) 0,transparent 60%),linear-gradient(160deg,#0a3161 0%,#0b2650 55%,#081b3a 100%);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,#000,transparent 80%);pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:600;margin-bottom:20px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 4px rgba(74,222,128,.25)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7fb2ff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:18px;max-width:32em;margin:20px 0 28px;opacity:.88}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:36px}
+.facts div{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
+.facts strong{display:block;font-size:clamp(22px,3vw,32px);font-stretch:112%;font-weight:800;line-height:1.1}
+.facts span{font-size:13px;opacity:.75}
+.art{border-radius:28px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.12)}
+.art svg{width:100%;height:auto;display:block}
+.plane{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+
+/* How */
+.how .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.hcard{display:flex;gap:16px;align-items:flex-start;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.hcard span{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--brand);font-weight:900;font-size:18px}
+.hcard h3{font-size:17px;margin-bottom:4px}
+.hcard p{font-size:14px;color:var(--grey)}
+.how{padding-block:0;margin-top:-28px;position:relative;z-index:2}
+
+/* Shop */
+.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+input,select{min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--grey);pointer-events:none}
+.search input{padding-left:42px;width:min(280px,100%)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:42px;padding:0 18px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:600;transition:border-color .15s,background .15s,color .15s}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.pic{aspect-ratio:5/4;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tint) 24%,var(--card)) 0,color-mix(in srgb,var(--tint) 7%,var(--card)) 72%)}
+.pic svg{width:44%;height:auto;filter:drop-shadow(0 12px 14px rgba(10,30,70,.18));transition:transform .3s}
+.card:hover .pic svg{transform:scale(1.07) rotate(-2deg)}
+.pic em{position:absolute;left:12px;top:12px;font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff;padding:3px 10px;border-radius:999px}
+.pic small{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:var(--grey);background:var(--card);padding:3px 10px;border-radius:999px}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body h3{font-size:16px;font-weight:700;font-stretch:100%;line-height:1.3}
+.body p{font-size:14px;color:var(--grey)}
+.buy{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px}
+.price{font-size:21px;font-weight:800;font-stretch:112%;line-height:1.1}
+.price s{display:block;font-size:13px;color:var(--grey);font-weight:400}
+.usd{font-size:12px;color:var(--grey);margin-top:2px}
+.add{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;transition:transform .15s,background .15s}
+.add:hover{transform:scale(1.04)}
+.add.in{background:var(--soft);color:var(--ink)}
+.add svg{width:16px;height:16px}
+.empty{grid-column:1/-1;padding:48px 0;font-size:17px;color:var(--grey);text-align:center}
+.foot-note{margin-top:20px}
+
+/* Calc */
+.calcband .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:start;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,48px);box-shadow:var(--sh)}
+.calc{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}
+.calc label,form.co label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--grey)}
+.calc .full{grid-column:1/-1}
+.res{background:var(--soft);border-radius:20px;padding:24px;position:sticky;top:96px}
+.res h3{margin-bottom:12px}
+.res .row{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.res .row span:last-child{font-weight:700;white-space:nowrap}
+.res .total{border:0;padding-top:16px;font-size:clamp(22px,3vw,30px);font-weight:800;color:var(--red)}
+.res .total span:first-child{color:var(--ink);font-size:18px;align-self:center}
+
+/* Track */
+.trackcard{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,40px);box-shadow:var(--sh)}
+.track{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.track input{width:min(300px,100%)}
+.steps{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.step{position:relative;padding:40px 12px 0 0;font-weight:600;font-size:15px;line-height:1.3}
+.step::before{content:"";position:absolute;top:13px;left:30px;right:2px;height:3px;border-radius:3px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .dot{position:absolute;top:0;left:0;width:28px;height:28px;border-radius:50%;border:3px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900}
+.step.done::before{background:var(--navy)}
+.step.done .dot{background:var(--navy);border-color:var(--navy)}
+.step.now .dot{border-color:var(--red);box-shadow:0 0 0 0 rgba(215,25,58,.5);animation:pulse 1.8s infinite}
+.step.now .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--red)}
+.step b{display:block;font-size:12px;color:var(--grey);font-weight:600;margin-bottom:2px}
+.step:not(.done):not(.now){color:var(--grey)}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(215,25,58,0)}100%{box-shadow:0 0 0 0 rgba(215,25,58,0)}}
+
+/* Info */
+.info .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.icard{padding:28px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.icard big{display:block;font-size:clamp(38px,5vw,56px);font-weight:900;font-stretch:112%;line-height:1;color:var(--red);margin-bottom:14px}
+.icard h3{margin-bottom:8px}
+.icard p{color:var(--grey);font-size:15px}
+.info{padding-top:0}
+
+/* FAQ */
+.faq .wrap{max-width:860px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:box-shadow .2s}
+details[open]{box-shadow:var(--sh)}
+summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:0 20px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--soft);color:var(--brand);font-size:22px;font-weight:600;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 20px 18px;color:var(--grey)}
+
+/* Footer */
+footer{background:#081b3a;color:#fff}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+footer h4{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+footer p,footer a{display:block;margin:6px 0;opacity:.85;text-decoration:none}
+footer a:hover{opacity:1;color:#7fb2ff}
+footer .logo{margin-bottom:12px;opacity:1}
+.copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding-top:20px;font-size:13px;opacity:.6}
+
+/* Drawer */
+.shade{position:fixed;inset:0;background:rgba(5,12,28,.5);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:41;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s;border-radius:24px 0 0 24px;visibility:hidden}
+.open .shade{opacity:1;pointer-events:auto}.open .drawer{transform:none;visibility:visible;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.x{min-width:40px;min-height:40px;border:0;border-radius:50%;background:transparent;font-size:24px;line-height:1;color:var(--grey)}
+.x:hover{background:var(--soft);color:var(--ink)}
+.lines{flex:1;overflow:auto;padding:0 20px}
+.line{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.sw{width:56px;height:56px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.sw svg{width:34px}
+.qty{display:inline-flex;align-items:center;gap:2px;margin-top:6px;border:1.5px solid var(--line);border-radius:999px;padding:2px}
+.qty button{width:30px;height:30px;border:0;border-radius:50%;background:transparent;font-weight:700}
+.qty button:hover{background:var(--soft)}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.dfoot{padding:18px 20px 20px;border-top:1px solid var(--line);display:grid;gap:10px;background:var(--soft);overflow:auto;max-height:65vh}
+.row{display:flex;justify-content:space-between;gap:12px}
+.row.total{font-size:20px;font-weight:800}
+form.co{display:grid;gap:10px;margin-top:6px}
+.note{background:var(--soft);border-radius:16px;padding:20px;font-size:15px;margin-top:20px;display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 12px 30px rgba(10,30,70,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+  .hero .wrap,.calcband .wrap{grid-template-columns:minmax(0,1fr)}
+  .res{position:static}
+  nav{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+  header .wrap{gap:12px;justify-content:space-between;padding-top:10px}
+  html{scroll-padding-top:130px}
+  footer .wrap{grid-template-columns:1fr 1fr}
+  footer .wrap>div:first-child{grid-column:1/-1}
+}
+@media(max-width:720px){
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .step{padding:0 0 22px 44px;min-height:56px}
+  .step::before{top:32px;bottom:2px;left:13px;right:auto;width:3px;height:auto}
+  .facts{gap:8px}.facts div{padding:12px}
+  .calc{grid-template-columns:minmax(0,1fr)}
+  .how{margin-top:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="U-Pick нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>U</b><i></i>Pick</span><small>USA-аас захиалга</small></span></a>
+    <nav aria-label="Үндсэн цэс">
+      <a href="#shop">Дэлгүүр</a>
+      <a href="#calc">Линкээр захиалах</a>
+      <a href="#track">Ачаа хянах</a>
+      <a href="#faq">Асуулт</a>
+    </nav>
+    <button class="cartbtn" id="openCart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>Сагс <b id="count">0</b></button>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><i></i>АНУ → Улаанбаатар · агаарын карго</span>
+      <h1>Америкийн барааг <em>Улаанбаатарт</em> 7–14 хоногт</h1>
+      <p>Бэлэн бараанаас сонгох, эсвэл АНУ-ын дурын онлайн дэлгүүрийн линкээ илгээгээрэй. Бид худалдаж аваад, агаараар ачиж, гэрт тань хүргэнэ. Үнийг төгрөгөөр урьдчилан харна.</p>
+      <div class="cta">
+        <a class="btn red" href="#shop">Бараа үзэх</a>
+        <a class="btn out" href="#calc">Линкээр захиалах</a>
+      </div>
+      <div class="facts">
+        <div><strong>7–14</strong><span>хоногт хүргэнэ</span></div>
+        <div><strong id="kgFact">0₮</strong><span>1 кг-ийн карго</span></div>
+        <div><strong id="nItems">0</strong><span>бэлэн бараа</span></div>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 560 420">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a5296"/><stop offset="1" stop-color="#4a8ad4"/></linearGradient>
+          <radialGradient id="sun" cx=".85" cy=".15" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="560" height="420" fill="url(#sky)"/>
+        <rect width="560" height="420" fill="url(#sun)"/>
+        <path d="M60 330 C 180 120, 380 80, 510 200" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 10" stroke-linecap="round" opacity=".75"/>
+        <circle cx="60" cy="330" r="16" fill="#fff" opacity=".25"/><circle cx="60" cy="330" r="9" fill="#fff"/>
+        <rect x="30" y="348" width="60" height="28" rx="14" fill="#fff" opacity=".95"/><text x="60" y="368" text-anchor="middle" fill="#0a3161" font-weight="800" font-size="15">USA</text>
+        <circle cx="510" cy="200" r="18" fill="#d7193a" opacity=".3"/><circle cx="510" cy="200" r="9" fill="#d7193a" stroke="#fff" stroke-width="3"/>
+        <rect x="484" y="218" width="52" height="28" rx="14" fill="#d7193a"/><text x="510" y="238" text-anchor="middle" fill="#fff" font-weight="800" font-size="15">УБ</text>
+        <g fill="#fff" opacity=".2"><ellipse cx="120" cy="90" rx="70" ry="18"/><ellipse cx="150" cy="80" rx="40" ry="16"/><ellipse cx="450" cy="320" rx="90" ry="20"/><ellipse cx="300" cy="370" rx="60" ry="14"/></g>
+        <g class="plane"><g transform="translate(300 120) rotate(14)">
+          <path d="M-110 0 C -110 -18, 90 -20, 120 -6 C 132 0, 132 8, 120 12 C 90 22, -110 20, -110 0Z" fill="#f4f6fa"/>
+          <path d="M-110 6 C -60 18, 80 18, 124 8 C 120 14, 90 22, -110 20Z" fill="#c9d1de"/>
+          <path d="M-20 4 L -70 70 L -40 70 L 30 8Z" fill="#dfe5ee"/>
+          <path d="M-20 -4 L -50 -50 L -28 -50 L 20 -6Z" fill="#c9d1de"/>
+          <path d="M-100 -4 L -125 -44 L -105 -44 L -80 -6Z" fill="#d7193a"/>
+          <g fill="#14467f"><circle cx="70" cy="-2" r="3"/><circle cx="56" cy="-2" r="3"/><circle cx="42" cy="-2" r="3"/><circle cx="28" cy="-2" r="3"/><circle cx="14" cy="-2" r="3"/></g>
+          <path d="M106 -8 C 114 -8, 122 -4, 124 0 L 106 0Z" fill="#14467f"/>
+        </g></g>
+        <g transform="translate(330 270)">
+          <ellipse cx="80" cy="128" rx="120" ry="12" fill="#000" opacity=".2"/>
+          <path d="M0 40 L80 10 L160 40 L80 70Z" fill="#e2b478"/>
+          <path d="M0 40 L80 70 L80 130 L0 100Z" fill="#c9965a"/>
+          <path d="M80 70 L160 40 L160 100 L80 130Z" fill="#b07f47"/>
+          <path d="M40 25 L120 55 L120 75 L40 45Z" fill="#fff" opacity=".35"/>
+          <rect x="14" y="66" width="44" height="22" transform="skewY(21)" fill="#fff"/>
+          <text x="18" y="83" transform="skewY(21)" font-size="11" font-weight="800" fill="#0a3161">USA→УБ</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band how" aria-label="Хэрхэн ажилладаг">
+  <div class="wrap">
+    <div class="hcard"><span>1</span><div><h3>Сонгох</h3><p>Бэлэн барааг сагслах эсвэл АНУ-ын дэлгүүрийн линкээ оруулна.</p></div></div>
+    <div class="hcard"><span>2</span><div><h3>Бид худалдаж авна</h3><p>Төгрөгөөр төлөөд, бид АНУ-д захиалж агуулахдаа хүлээн авна.</p></div></div>
+    <div class="hcard"><span>3</span><div><h3>Гэрт хүргэнэ</h3><p>Агаараар 7–14 хоногт ирж, Улаанбаатарт хаягаар хүргэнэ.</p></div></div>
+  </div>
+</section>
+
+<section class="band" id="shop">
+  <div class="wrap">
+    <div class="bar">
+      <div><span class="kick">Дэлгүүр</span><h2 id="shopTitle">Бэлэн бараа</h2></div>
+      <div class="tools">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Хайх: пүүз, витамин..." aria-label="Хайх"></label>
+        <select id="sort" aria-label="Эрэмбэлэх">
+          <option value="pop">Эрэлттэй нь эхэнд</option>
+          <option value="lo">Үнэ: багаас их</option>
+          <option value="hi">Үнэ: ихээс бага</option>
+        </select>
+      </div>
+    </div>
+    <div class="chips" id="cats" role="group" aria-label="Ангилал"></div>
+    <div class="grid" id="grid"></div>
+    <p class="small foot-note">Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.</p>
+  </div>
+</section>
+
+<section class="band calcband" id="calc">
+  <div class="wrap">
+    <div>
+      <span class="kick">Тооцоолуур</span>
+      <h2>Линкээр захиалах</h2>
+      <p class="lead">АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.</p>
+      <form class="calc" id="calcForm">
+        <label class="full">Барааны линк<input id="cLink" type="url" placeholder="https://..." inputmode="url"></label>
+        <label>Үнэ ($)<input id="cPrice" type="number" min="0" step="0.01" value="89.99"></label>
+        <label>Тоо ширхэг<input id="cQty" type="number" min="1" step="1" value="1"></label>
+        <label>Ойролцоо жин (кг)<input id="cKg" type="number" min="0.1" step="0.1" value="1.2"></label>
+        <label>АНУ доторх хүргэлт ($)<input id="cShip" type="number" min="0" step="0.01" value="0"></label>
+        <button class="btn red full" type="submit">Сагсанд нэмэх</button>
+      </form>
+    </div>
+    <div class="res" id="res" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="band" id="track">
+  <div class="wrap trackcard">
+    <span class="kick">Хяналт</span>
+    <h2>Ачаагаа хянах</h2>
+    <div class="track">
+      <input id="tCode" placeholder="Захиалгын дугаар, жишээ нь US-24817" aria-label="Захиалгын дугаар" value="US-24817">
+      <button class="btn" type="button" id="tBtn">Шалгах</button>
+    </div>
+    <ol class="steps" id="steps"></ol>
+    <p class="small" id="tNote" style="margin-top:20px">Жишээ захиалгын явц.</p>
+  </div>
+</section>
+
+<section class="band info">
+  <div class="wrap">
+    <div class="icard"><big id="kgBig">0₮</big><h3>1 кг-ийн агаарын карго</h3><p>Жинг 0.1 кг-аар бодно. Том оврын барааг эзэлхүүнээр нь тооцно.</p></div>
+    <div class="icard"><big>0%</big><h3>$200 хүртэл гаалийн татвар</h3><p>Хувь хүний илгээмж $200-оос давбал гаалийн татвар, НӨАТ нэмэгдэнэ. Тооцоолуур үүнийг тусгадаг.</p></div>
+    <div class="icard"><big>100%</big><h3>Даатгалтай</h3><p>Зам дээр гэмтсэн, алга болсон барааны төлбөрийг бүтнээр нь буцаана.</p></div>
+  </div>
+</section>
+
+<section class="band faq" id="faq">
+  <div class="wrap">
+    <div class="head"><span class="kick">Асуулт</span><h2>Түгээмэл асуулт</h2></div>
+    <details><summary>Ямар дэлгүүрээс захиалж болох вэ?</summary><p>АНУ-д Монгол руу шууд хүргэдэггүй бараг бүх онлайн дэлгүүрээс. Линкээ тооцоолуурт оруулахад л хангалттай.</p></details>
+    <details><summary>Ямар бараа оруулж болохгүй вэ?</summary><p>Лити батерей дангаараа, шингэн ба аэрозоль, шатамхай бодис, зэвсэг, эм бэлдмэлийн жоргүй эм зэргийг агаараар ачих боломжгүй.</p></details>
+    <details><summary>Хэрхэн төлөх вэ?</summary><p>QPay, банкны шилжүүлэг эсвэл картаар. Барааны үнийг урьдчилан, жингийн зөрүүг хүлээн авахдаа төлнө.</p></details>
+    <details><summary>Хүргэлт хэд вэ?</summary><p>Улаанбаатар хотод 5 000₮, 100 000₮-өөс дээш захиалгад үнэгүй. Орон нутаг руу унаанд тавьж өгнө.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div><a class="logo" href="#top" aria-label="U-Pick нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>U</b><i></i>Pick</span><small>USA-аас захиалга</small></span></a><p>Америкаас захиалга, карго, хүргэлт.</p></div>
+    <div><h4>Цэс</h4><a href="#shop">Дэлгүүр</a><a href="#calc">Линкээр захиалах</a><a href="#track">Ачаа хянах</a><a href="#faq">Асуулт</a></div>
+    <div><h4>Холбоо барих</h4><p>Утас: 555-0123 (жишээ)</p><p>Даваа–Бямба 10:00–19:00</p></div>
+    <div class="copy">© 2026 U-Pick</div>
+  </div>
+</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" aria-label="Сагс" id="drawer">
+  <div class="dhead"><h3>Таны сагс</h3><button class="x" id="closeCart" type="button" aria-label="Хаах">×</button></div>
+  <div class="lines" id="lines"></div>
+  <div class="dfoot" id="dfoot"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const RATE = 3450;      // 1$ ≈ 3450₮ (жишээ ханш)
+const KG = 9900;        // 1 кг карго, ₮ (жишээ)
+const FEE = 0.08;       // үйлчилгээний шимтгэл 8%
+const DUTY_FREE = 200;  // $
+const LOCAL = 5000, FREE_OVER = 100000;
+
+const ICON = {
+  tech:'<svg viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="8" fill="#0a3161"/><rect x="14" y="12" width="36" height="38" rx="2" fill="#5aa0e6"/><path d="M14 12h36L14 40z" fill="#fff" opacity=".25"/><circle cx="32" cy="54" r="2" fill="#fff"/></svg>',
+  shoes:'<svg viewBox="0 0 64 64"><path d="M4 44c0-10 6-20 12-22l8 8c6 2 14 2 20 4 8 2 16 6 16 12v4H4z" fill="#c8102e"/><path d="M4 48h56v6H4z" fill="#f4f6fa"/><path d="M18 30l4 4M24 28l4 4M30 30l4 4" stroke="#fff" stroke-width="2"/></svg>',
+  wear:'<svg viewBox="0 0 64 64"><path d="M22 6l-16 10 6 12 6-4v34h28V24l6 4 6-12L42 6c-2 6-6 8-10 8s-8-2-10-8z" fill="#2f5f9e"/><path d="M22 6c2 6 6 8 10 8s8-2 10-8" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/></svg>',
+  vita:'<svg viewBox="0 0 64 64"><rect x="18" y="4" width="28" height="10" rx="2" fill="#f4f6fa" stroke="#9aa4b5"/><rect x="14" y="14" width="36" height="46" rx="6" fill="#e8962e"/><rect x="14" y="28" width="36" height="18" fill="#fff"/><text x="32" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#c8102e">VIT</text></svg>',
+  beauty:'<svg viewBox="0 0 64 64"><rect x="24" y="4" width="16" height="14" rx="2" fill="#0a3161"/><path d="M18 18h28l-2 42H20z" fill="#f2b8c6"/><path d="M18 18h8l-2 42h-4z" fill="#fff" opacity=".4"/></svg>',
+  kids:'<svg viewBox="0 0 64 64"><circle cx="20" cy="18" r="8" fill="#b07f47"/><circle cx="44" cy="18" r="8" fill="#b07f47"/><circle cx="32" cy="36" r="20" fill="#c9965a"/><circle cx="25" cy="32" r="3" fill="#222"/><circle cx="39" cy="32" r="3" fill="#222"/><ellipse cx="32" cy="42" rx="7" ry="5" fill="#e2b478"/></svg>',
+  bag:'<svg viewBox="0 0 64 64"><path d="M22 20c0-8 4-12 10-12s10 4 10 12" fill="none" stroke="#5c3b1e" stroke-width="4"/><path d="M8 20h48l-4 38H12z" fill="#7a5230"/><path d="M8 20h48v6H8z" fill="#5c3b1e"/></svg>',
+  link:'<svg viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="4" fill="#0a3161"/><path d="M8 20h48" stroke="#fff" stroke-width="2"/><path d="M24 36l6 6 12-14" fill="none" stroke="#fff" stroke-width="4"/></svg>'
+};
+const TINT = {tech:'#5aa0e6', shoes:'#e0405a', wear:'#2f5f9e', vita:'#e8962e', beauty:'#ee8fa8', kids:'#c9965a', bag:'#9a6a3c'};
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
+const CATS = [
+  {id:'all', name:'Бүгд'},
+  {id:'tech', name:'Электрон'},
+  {id:'shoes', name:'Гутал'},
+  {id:'wear', name:'Хувцас'},
+  {id:'bag', name:'Цүнх'},
+  {id:'vita', name:'Витамин'},
+  {id:'beauty', name:'Гоо сайхан'},
+  {id:'kids', name:'Хүүхэд'}
+];
+const P = [
+  {id:'a1', cat:'tech', t:'Утасгүй чихэвч, дуу тусгаарлагчтай', d:'Bluetooth 5.3, 30 цаг цэнэг', usd:149, old:199, kg:.5, pop:99},
+  {id:'a2', cat:'tech', t:'Ухаалаг цаг, GPS', d:'Зүрхний цохилт, усанд 50 м', usd:229, kg:.4, pop:92},
+  {id:'a3', cat:'tech', t:'Тоглоомын гар, утасгүй', d:'PC болон консолд', usd:59, kg:.5, pop:70},
+  {id:'b1', cat:'shoes', t:'Гүйлтийн пүүз', d:'Хэмжээ 36–46, 4 өнгө', usd:110, old:140, kg:1.2, pop:97},
+  {id:'b2', cat:'shoes', t:'Арьсан ажлын гутал', d:'Ус нэвтэрдэггүй, өвлийн', usd:165, kg:2, pop:74},
+  {id:'c1', cat:'wear', t:'Хөвөн hoodie', d:'S–XXL, дулаан доторлогоотой', usd:55, kg:.8, pop:88},
+  {id:'c2', cat:'wear', t:'Жинсэн өмд, шулуун', d:'Бүсэлхий 28–40', usd:69, kg:.9, pop:80},
+  {id:'c3', cat:'wear', t:'Өвлийн хүрэм, puffer', d:'−30°C хүртэл', usd:189, old:249, kg:1.6, pop:85},
+  {id:'d1', cat:'bag', t:'Арьсан гар цүнх', d:'Жинхэнэ арьс, 3 өнгө', usd:198, kg:1, pop:78},
+  {id:'d2', cat:'bag', t:'Нурууны цүнх, 30 л', d:'Зөөврийн компьютерын тасалгаатай', usd:79, kg:1.1, pop:76},
+  {id:'e1', cat:'vita', t:'Омега-3 загасны тос, 180 ш', d:'1000 мг, 6 сарын хэрэглээ', usd:32, kg:.4, pop:95},
+  {id:'e2', cat:'vita', t:'Мультивитамин, эмэгтэй, 120 ш', d:'Өдөрт 1 ширхэг', usd:28, kg:.3, pop:90},
+  {id:'e3', cat:'vita', t:'D3 + K2, 120 ш', d:'5000 IU', usd:24, kg:.2, pop:86},
+  {id:'f1', cat:'beauty', t:'Чийгшүүлэгч тос, 50 мл', d:'Мэдрэг арьсанд', usd:36, kg:.2, pop:84},
+  {id:'f2', cat:'beauty', t:'Нарны тос SPF 50', d:'Ус нэвтэрдэггүй, 90 мл', usd:22, kg:.2, pop:72},
+  {id:'g1', cat:'kids', t:'Зөөлөн баавгай тоглоом', d:'40 см, угааж болно', usd:29, kg:.6, pop:82},
+  {id:'g2', cat:'kids', t:'Хүүхдийн LEGO маягийн барилгын иж бүрдэл', d:'500 хэсэг, 6+ нас', usd:49, kg:1, pop:79}
+];
+const STEPS = [
+  ['Захиалга авсан', '12/10'],
+  ['АНУ-д худалдаж авсан', '12/11'],
+  ['АНУ-ын агуулахад ирсэн', '12/14'],
+  ['Онгоцонд ачигдсан', '12/17'],
+  ['Улаанбаатарт ирсэн', 'хүлээгдэж буй'],
+  ['Гэрт хүргэсэн', '']
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cost = (usd, kg) => Math.ceil((usd * RATE * (1 + FEE) + Math.max(.1, kg) * KG) / 100) * 100;
+const prod = id => P.find(p => p.id === id) || st.custom[id];
+
+let st = {cat:'all', q:'', sort:'pop', cart:{}, custom:{}, open:false, form:{}, calc:{}};
+let lastFocus = null;
+
+function save(){ try{ localStorage.setItem('usaws-import', JSON.stringify({cart:st.cart, custom:st.custom})); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem('usaws-import') || '{}'); if (d.cart) st.cart = d.cart; if (d.custom) st.custom = d.custom; }catch(e){} }
+function snap(){ window.claude?.hot?.snapshot?.(() => st); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1800); }
+function bump(){ const c = $('count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+
+function renderCats(){
+  $('cats').innerHTML = CATS.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${st.cat === c.id}">${c.name}</button>`).join('');
+}
+
+function renderGrid(){
+  const q = st.q.trim().toLowerCase();
+  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!q || (p.t + ' ' + p.d).toLowerCase().includes(q)));
+  list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>a.usd-b.usd, hi:(a,b)=>b.usd-a.usd}[st.sort]);
+  $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : CATS.find(c => c.id === st.cat).name;
+  $('grid').innerHTML = list.length ? list.map(p => {
+    const inC = st.cart[p.id];
+    return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat]}">${ICON[p.cat]}${p.old ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${p.kg} кг</small></div>
+      <div class="body"><h3>${p.t}</h3><p>${p.d}</p>
+      <div class="buy"><div><div class="price">${p.old ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
+      <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
+  }).join('') : `<p class="empty">"${esc(st.q)}" олдсонгүй. <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
+}
+
+function calcVals(){
+  const n = id => Math.max(0, parseFloat($(id).value) || 0);
+  return {link:$('cLink').value.trim(), usd:n('cPrice'), qty:Math.max(1, Math.round(n('cQty')) || 1), kg:n('cKg'), ship:n('cShip')};
+}
+function renderCalc(){
+  const v = calcVals();
+  const goods = (v.usd * v.qty + v.ship);
+  const g = goods * RATE, fee = g * FEE, cargo = Math.max(.1, v.kg) * v.qty * KG;
+  const duty = goods > DUTY_FREE ? (g * 0.05 + (g * 1.05) * 0.10) : 0;
+  const total = Math.ceil((g + fee + cargo + duty) / 100) * 100;
+  $('res').innerHTML = `<h3>Үнийн задаргаа</h3>
+    <div class="row"><span>Барааны үнэ ($${goods.toFixed(2)})</span><span>${fmt(g)}</span></div>
+    <div class="row"><span>Үйлчилгээний шимтгэл 8%</span><span>${fmt(fee)}</span></div>
+    <div class="row"><span>Карго (${(Math.max(.1, v.kg) * v.qty).toFixed(1)} кг × ${fmt(KG)})</span><span>${fmt(cargo)}</span></div>
+    <div class="row"><span>Гааль + НӨАТ ${goods > DUTY_FREE ? '' : '($200 хүртэл 0)'}</span><span>${fmt(duty)}</span></div>
+    <div class="row total"><span>Нийт</span><span>${fmt(total)}</span></div>
+    <p class="small">Ханш 1$ ≈ ${RATE}₮ (жишээ). Эцсийн жинг агуулахад хэмжинэ.</p>`;
+  return {v, total};
+}
+
+function totals(){
+  const ids = Object.keys(st.cart).filter(prod);
+  let sub = 0, qty = 0;
+  ids.forEach(id => { const p = prod(id); sub += (p.mnt || cost(p.usd, p.kg)) * st.cart[id]; qty += st.cart[id]; });
+  const del = sub >= FREE_OVER || !sub ? 0 : LOCAL;
+  return {ids, sub, qty, del, total: sub + del};
+}
+
+function renderCart(){
+  const T = totals();
+  $('count').textContent = T.qty;
+  $('lines').innerHTML = T.ids.length ? T.ids.map(id => {
+    const p = prod(id), price = p.mnt || cost(p.usd, p.kg);
+    return `<div class="line"><div class="sw">${ICON[p.cat] || ICON.link}</div>
+      <div><strong>${esc(p.t)}</strong><div class="small">${fmt(price)} × ${st.cart[id]}</div>
+      <div class="qty"><button type="button" data-dec="${id}" aria-label="Хасах">−</button><span>${st.cart[id]}</span><button type="button" data-inc="${id}" aria-label="Нэмэх">+</button></div></div>
+      <button class="x" type="button" data-rm="${id}" aria-label="Устгах">×</button></div>`;
+  }).join('') : '<p class="empty">Сагс хоосон байна.</p>';
+  const f = st.form, val = k => esc(f[k] || '');
+  const left = FREE_OVER - T.sub;
+  $('dfoot').innerHTML = T.ids.length ? `
+    ${left > 0 ? `<p class="small">Үнэгүй хүргэлт хүртэл ${fmt(left)} дутуу.</p>` : ''}
+    <div class="row"><span>Бараа + карго</span><span>${fmt(T.sub)}</span></div>
+    <div class="row"><span>УБ доторх хүргэлт</span><span>${T.del ? fmt(T.del) : 'Үнэгүй'}</span></div>
+    <div class="row total"><span>Нийт</span><span>${fmt(T.total)}</span></div>
+    <form class="co" id="co">
+      <label>Нэр<input id="fName" required autocomplete="name" value="${val('fName')}"></label>
+      <label>Утас<input id="fTel" type="tel" required autocomplete="tel" value="${val('fTel')}"></label>
+      <label>Хаяг<input id="fAddr" required autocomplete="street-address" value="${val('fAddr')}"></label>
+      <label>Төлбөр<select id="fPay">${['QPay','Банкны шилжүүлэг','Карт'].map(o => `<option${f.fPay === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
+      <button class="btn red" type="submit">Захиалга баталгаажуулах</button>
+    </form>` : '';
+}
+
+function renderTrack(code){
+  const now = 4;
+  $('steps').innerHTML = STEPS.map(([t, d], i) => `<li class="step ${i < now ? 'done' : i === now ? 'now' : ''}"><span class="dot">${i < now ? '✓' : ''}</span><b>${d || '&nbsp;'}</b>${t}</li>`).join('');
+  $('tNote').textContent = `${code || 'US-24817'}: жишээ захиалгын явц.`;
+}
+
+function add(id, n = 1){ st.cart[id] = (st.cart[id] || 0) + n; if (st.cart[id] <= 0){ delete st.cart[id]; delete st.custom[id]; } save(); renderGrid(); renderCart(); bump(); snap(); }
+function setOpen(v){
+  st.open = v; document.body.classList.toggle('open', v);
+  if (v){ lastFocus = document.activeElement; $('closeCart').focus(); } else if (lastFocus) lastFocus.focus();
+  snap();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cat){ st.cat = b.dataset.cat; renderCats(); renderGrid(); snap(); }
+  else if (b.dataset.add){ if (!st.cart[b.dataset.add]){ add(b.dataset.add); toast('Сагсанд нэмлээ'); } else setOpen(true); }
+  else if (b.dataset.inc) add(b.dataset.inc, 1);
+  else if (b.dataset.dec) add(b.dataset.dec, -1);
+  else if (b.dataset.rm){ delete st.cart[b.dataset.rm]; delete st.custom[b.dataset.rm]; save(); renderGrid(); renderCart(); snap(); }
+  else if (b.id === 'openCart') setOpen(true);
+  else if (b.id === 'closeCart') setOpen(false);
+  else if (b.id === 'tBtn') renderTrack($('tCode').value.trim());
+});
+$('shade').addEventListener('click', () => setOpen(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
+$('q').addEventListener('input', e => { st.q = e.target.value; renderGrid(); snap(); });
+$('sort').addEventListener('change', e => { st.sort = e.target.value; renderGrid(); snap(); });
+$('calcForm').addEventListener('input', e => { st.calc[e.target.id] = e.target.value; renderCalc(); snap(); });
+$('calcForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const {v, total} = renderCalc();
+  const id = 'u' + Date.now();
+  let host = 'Линкээр захиалга';
+  try { if (v.link) host = new URL(v.link).hostname.replace(/^www\./, '') + ' бараа'; } catch(err) {}
+  st.custom[id] = {id, cat:'link', t:host + ' ($' + v.usd.toFixed(2) + ')', mnt: Math.ceil(total / v.qty / 100) * 100};
+  st.cart[id] = v.qty; st.calc = {}; e.target.reset(); renderCalc();
+  save(); renderCart(); bump(); setOpen(true); snap();
+});
+$('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.value; snap(); } });
+$('dfoot').addEventListener('submit', e => {
+  e.preventDefault();
+  const T = totals();
+  $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: захиалга хаашаа ч илгээгдээгүй, төлбөр авагдаагүй.</p></div>`;
+  $('dfoot').innerHTML = '<button class="btn" type="button" id="closeCart">Дэлгүүр рүү буцах</button>';
+  st.cart = {}; st.custom = {}; st.form = {}; save(); $('count').textContent = 0; renderGrid(); snap();
+});
+
+function start(d){
+  load();
+  if (d && typeof d === 'object') st = Object.assign(st, d);
+  $('q').value = st.q; $('sort').value = st.sort;
+  Object.entries(st.calc || {}).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  $('nItems').textContent = P.length; $('kgFact').textContent = fmt(KG); $('kgBig').textContent = fmt(KG);
+  renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack();
+  if (st.open) document.body.classList.add('open');
+  snap();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
