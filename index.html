@@ -151,6 +151,8 @@ input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0
 .pic{aspect-ratio:5/4;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tint) 24%,var(--card)) 0,color-mix(in srgb,var(--tint) 7%,var(--card)) 72%)}
 .pic svg{width:44%;height:auto;filter:drop-shadow(0 12px 14px rgba(10,30,70,.18));transition:transform .3s}
 .card:hover .pic svg{transform:scale(1.07) rotate(-2deg)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.card:hover .pic img{transform:scale(1.04)}
 .pic em{position:absolute;left:12px;top:12px;font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff;padding:3px 10px;border-radius:999px}
 .pic small{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:var(--grey);background:var(--card);padding:3px 10px;border-radius:999px}
 .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
@@ -287,9 +289,9 @@ form.co{display:grid;gap:10px;margin-top:6px}
 <section class="band hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow"><i></i>АНУ → Улаанбаатар · агаарын карго</span>
-      <h1>Америкийн барааг <em>Улаанбаатарт</em> 7–14 хоногт</h1>
-      <p>Бэлэн бараанаас сонгох, эсвэл АНУ-ын дурын онлайн дэлгүүрийн линкээ илгээгээрэй. Бид худалдаж аваад, агаараар ачиж, гэрт тань хүргэнэ. Үнийг төгрөгөөр урьдчилан харна.</p>
+      <span class="eyebrow"><i></i><span id="heroEyebrow">АНУ → Улаанбаатар · агаарын карго</span></span>
+      <h1 id="heroTitle">Америкийн барааг <em>Улаанбаатарт</em> 7–14 хоногт</h1>
+      <p id="heroText">Бэлэн бараанаас сонгох, эсвэл АНУ-ын дурын онлайн дэлгүүрийн линкээ илгээгээрэй. Бид худалдаж аваад, агаараар ачиж, гэрт тань хүргэнэ. Үнийг төгрөгөөр урьдчилан харна.</p>
       <div class="cta">
         <a class="btn red" href="#shop">Бараа үзэх</a>
         <a class="btn out" href="#calc">Линкээр захиалах</a>
@@ -407,10 +409,12 @@ form.co{display:grid;gap:10px;margin-top:6px}
 <section class="band faq" id="faq">
   <div class="wrap">
     <div class="head"><span class="kick">Асуулт</span><h2>Түгээмэл асуулт</h2></div>
+    <div id="faqList">
     <details><summary>Ямар дэлгүүрээс захиалж болох вэ?</summary><p>АНУ-д Монгол руу шууд хүргэдэггүй бараг бүх онлайн дэлгүүрээс. Линкээ тооцоолуурт оруулахад л хангалттай.</p></details>
     <details><summary>Ямар бараа оруулж болохгүй вэ?</summary><p>Лити батерей дангаараа, шингэн ба аэрозоль, шатамхай бодис, зэвсэг, эм бэлдмэлийн жоргүй эм зэргийг агаараар ачих боломжгүй.</p></details>
     <details><summary>Хэрхэн төлөх вэ?</summary><p>QPay, банкны шилжүүлэг эсвэл картаар. Барааны үнийг урьдчилан, жингийн зөрүүг хүлээн авахдаа төлнө.</p></details>
     <details><summary>Хүргэлт хэд вэ?</summary><p>Улаанбаатар хотод 5 000₮, 100 000₮-өөс дээш захиалгад үнэгүй. Орон нутаг руу унаанд тавьж өгнө.</p></details>
+    </div>
   </div>
 </section>
 </main>
@@ -419,7 +423,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
   <div class="wrap">
     <div><a class="logo" href="#top" aria-label="SoftStore нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Soft</b>Store</span></span></a><p>Америкаас захиалга, карго, хүргэлт.</p></div>
     <div><h4>Цэс</h4><a href="#shop">Дэлгүүр</a><a href="#calc">Линкээр захиалах</a><a href="#track">Ачаа хянах</a><a href="#faq">Асуулт</a><a href="admin.html">Админ</a></div>
-    <div><h4>Холбоо барих</h4><p>Утас: 555-0123 (жишээ)</p><p>Даваа–Бямба 10:00–19:00</p></div>
+    <div><h4>Холбоо барих</h4><p id="sPhone">Утас: 555-0123 (жишээ)</p><p id="sHours">Даваа–Бямба 10:00–19:00</p></div>
     <div class="copy">© 2026 SoftStore</div>
   </div>
 </footer>
@@ -438,11 +442,12 @@ form.co{display:grid;gap:10px;margin-top:6px}
 
 <script>
 {
-const RATE = 3450;      // 1$ ≈ 3450₮ (жишээ ханш)
-const KG = 9900;        // 1 кг карго, ₮ (жишээ)
-const FEE = 0.08;       // үйлчилгээний шимтгэл 8%
-const DUTY_FREE = 200;  // $
-const LOCAL = 5000, FREE_OVER = 100000;
+// Анхны утгууд — админ хэсгээс (Firestore: config/site) өөрчлөгдөнө
+let RATE = 3450;      // 1$ ≈ 3450₮
+let KG = 9900;        // 1 кг карго, ₮
+let FEE = 0.08;       // үйлчилгээний шимтгэл
+let DUTY_FREE = 200;  // $
+let LOCAL = 5000, FREE_OVER = 100000;
 
 const ICON = {
   tech:'<svg viewBox="0 0 64 64"><rect x="10" y="6" width="44" height="52" rx="8" fill="#0a3161"/><rect x="14" y="12" width="36" height="38" rx="2" fill="#5aa0e6"/><path d="M14 12h36L14 40z" fill="#fff" opacity=".25"/><circle cx="32" cy="54" r="2" fill="#fff"/></svg>',
@@ -467,7 +472,7 @@ const CATS = [
   {id:'beauty', name:'Гоо сайхан'},
   {id:'kids', name:'Хүүхэд'}
 ];
-const P = [
+let P = [
   {id:'a1', cat:'tech', t:'Утасгүй чихэвч, дуу тусгаарлагчтай', d:'Bluetooth 5.3, 30 цаг цэнэг', usd:149, old:199, kg:.5, pop:99},
   {id:'a2', cat:'tech', t:'Ухаалаг цаг, GPS', d:'Зүрхний цохилт, усанд 50 м', usd:229, kg:.4, pop:92},
   {id:'a3', cat:'tech', t:'Тоглоомын гар, утасгүй', d:'PC болон консолд', usd:59, kg:.5, pop:70},
@@ -521,9 +526,10 @@ function renderGrid(){
   $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : CATS.find(c => c.id === st.cat).name;
   $('grid').innerHTML = list.length ? list.map(p => {
     const inC = st.cart[p.id];
-    return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat]}">${ICON[p.cat]}${p.old ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${p.kg} кг</small></div>
-      <div class="body"><h3>${p.t}</h3><p>${p.d}</p>
-      <div class="buy"><div><div class="price">${p.old ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
+    const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : (ICON[p.cat] || ICON.link);
+    return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${esc(p.kg)} кг</small></div>
+      <div class="body"><h3>${esc(p.t)}</h3><p>${esc(p.d || '')}</p>
+      <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
       <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
   }).join('') : `<p class="empty">"${esc(st.q)}" олдсонгүй. <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
 }
@@ -540,9 +546,9 @@ function renderCalc(){
   const total = Math.ceil((g + fee + cargo + duty) / 100) * 100;
   $('res').innerHTML = `<h3>Үнийн задаргаа</h3>
     <div class="row"><span>Барааны үнэ ($${goods.toFixed(2)})</span><span>${fmt(g)}</span></div>
-    <div class="row"><span>Үйлчилгээний шимтгэл 8%</span><span>${fmt(fee)}</span></div>
+    <div class="row"><span>Үйлчилгээний шимтгэл ${+(FEE * 100).toFixed(2)}%</span><span>${fmt(fee)}</span></div>
     <div class="row"><span>Карго (${(Math.max(.1, v.kg) * v.qty).toFixed(1)} кг × ${fmt(KG)})</span><span>${fmt(cargo)}</span></div>
-    <div class="row"><span>Гааль + НӨАТ ${goods > DUTY_FREE ? '' : '($200 хүртэл 0)'}</span><span>${fmt(duty)}</span></div>
+    <div class="row"><span>Гааль + НӨАТ ${goods > DUTY_FREE ? '' : '($' + DUTY_FREE + ' хүртэл 0)'}</span><span>${fmt(duty)}</span></div>
     <div class="row total"><span>Нийт</span><span>${fmt(total)}</span></div>
     <p class="small">Ханш 1$ ≈ ${RATE}₮ (жишээ). Эцсийн жинг агуулахад хэмжинэ.</p>`;
   return {v, total};
@@ -607,6 +613,26 @@ document.addEventListener('click', e => {
   else if (b.id === 'tBtn') renderTrack($('tCode').value.trim());
 });
 $('shade').addEventListener('click', () => setOpen(false));
+// Админ хэсгээс засагдсан өгөгдлийг (Firestore) хэрэглэх
+document.addEventListener('eb:data', e => {
+  const {s, products} = e.detail || {};
+  const num = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0) ? v : d;
+  if (s){
+    RATE = num(s.rate, RATE); KG = num(s.kg, KG); FEE = num(s.feePct, FEE * 100) / 100;
+    DUTY_FREE = num(s.dutyFree, DUTY_FREE); LOCAL = num(s.local, LOCAL); FREE_OVER = num(s.freeOver, FREE_OVER);
+    if (s.eyebrow) $('heroEyebrow').textContent = s.eyebrow;
+    if (s.heroTitle) $('heroTitle').innerHTML = esc(s.heroTitle).replace(/\*(.+?)\*/g, '<em>$1</em>');
+    if (s.heroText) $('heroText').textContent = s.heroText;
+    if (s.phone) $('sPhone').textContent = 'Утас: ' + s.phone;
+    if (s.hours) $('sHours').textContent = s.hours;
+    if (Array.isArray(s.faq) && s.faq.length) $('faqList').innerHTML = s.faq.filter(f => f && f.q).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a || '')}</p></details>`).join('');
+  }
+  if (Array.isArray(products) && products.length){
+    P = products.filter(p => p.active !== false && p.t).map(p => ({...p, usd:+p.usd || 0, old:+p.old || 0, kg:+p.kg || 0, pop:+p.pop || 0}));
+  }
+  $('nItems').textContent = P.length; $('kgFact').textContent = fmt(KG); $('kgBig').textContent = fmt(KG);
+  renderGrid(); renderCalc(); renderCart();
+});
 document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name && !st.form.fName){ st.form.fName = u.name; renderCart(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
 $('q').addEventListener('input', e => { st.q = e.target.value; renderGrid(); snap(); });
@@ -798,7 +824,17 @@ async function init(){
     fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
     fb.auth.languageCode = 'mn';
     auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); });
+    loadData();
   } catch(err){ console.error('Firebase ачаалж чадсангүй', err); }
+}
+async function loadData(){
+  const [sDoc, pSnap] = await Promise.all([
+    fb.getDoc(fb.doc(fb.db, 'config', 'site')).catch(() => null),
+    fb.getDocs(fb.collection(fb.db, 'products')).catch(() => null)
+  ]);
+  const s = sDoc && sDoc.exists() ? sDoc.data() : null;
+  const products = pSnap ? pSnap.docs.map(d => ({...d.data(), id:d.id})) : [];
+  if (s || products.length) document.dispatchEvent(new CustomEvent('eb:data', {detail:{s, products}}));
 }
 init();
 </script>
