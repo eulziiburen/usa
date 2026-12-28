@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>EasyBox — Админ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#090f1d);--card:light-dark(#fff,#101a2e);--ink:light-dark(#0b1220,#eef2f8);--navy:#0a3161;--brand:#1d6fe0;--red:#d7193a;--green:#16a34a;--grey:light-dark(#5c6677,#9aa4b5);--line:light-dark(#e3e8f0,#1f2b42);--soft:light-dark(#edf2fa,#15213a);--sh:0 1px 2px rgba(10,30,70,.05),0 8px 24px rgba(10,30,70,.07)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.1;margin:0}
+p{margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.small{font-size:13px;color:var(--grey)}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:68px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--brand)}
+.logo svg{width:38px;height:38px}
+.logo b{font-size:22px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;transform:skewX(-8deg);display:inline-block}
+.tag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--navy);color:#fff;padding:4px 10px;border-radius:999px}
+.sp{flex:1}
+.me{display:flex;align-items:center;gap:10px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:2px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.6;pointer-events:none}
+input,select{min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+main{padding:28px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh)}
+.center{max-width:420px;margin:40px auto;padding:28px;display:grid;gap:14px}
+.center label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--grey)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700}
+.gbtn svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:12px;color:var(--grey);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.err{color:var(--red);font-weight:600}
+.err:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat{padding:18px 20px}
+.stat strong{display:block;font-size:28px;font-weight:800;font-stretch:112%;line-height:1.1}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools input{width:min(260px,100%)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);font-weight:700;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td .items{font-size:13px;color:var(--grey);max-width:280px}
+td.num{text-align:right;font-weight:800;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--soft)}
+select.st{min-height:36px;font-size:14px;border-radius:999px;padding:0 10px}
+select.st[data-s="Гэрт хүргэсэн"]{border-color:var(--green);color:var(--green)}
+select.st[data-s="Цуцалсан"]{border-color:var(--red);color:var(--red)}
+.empty{padding:40px;text-align:center;color:var(--grey)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="EasyBox нүүр"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><b>EasyBox</b></a>
+    <span class="tag">Админ</span>
+    <span class="sp"></span>
+    <div class="me" id="me"></div>
+  </div>
+</header>
+<main><div class="wrap" id="app"><p class="small">Ачаалж байна…</p></div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+const cfg = window.FIREBASE_CONFIG || {};
+const CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const STATUSES = ['Захиалга авсан','АНУ-д худалдаж авсан','АНУ-ын агуулахад ирсэн','Онгоцонд ачигдсан','Улаанбаатарт ирсэн','Гэрт хүргэсэн','Цуцалсан'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Math.round(n || 0).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
+const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2000); };
+const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+
+let fb = null, user = null, orders = [], filt = {q:'', s:''};
+
+function setupMsg(){
+  $('app').innerHTML = `<div class="card center"><h2>Админ хэсэг</h2><p>Firebase тохиргоо хийгдээгүй байна.</p><p class="small"><code>firebase-config.js</code> файлд Firebase тохиргоогоо оруулсны дараа энд нэвтэрч захиалгуудаа удирдана.</p><a class="btn ghost" href="./">← Сайт руу буцах</a></div>`;
+}
+
+function loginView(){
+  $('me').innerHTML = '';
+  $('app').innerHTML = `<div class="card center"><h2>Админ нэвтрэх</h2>
+    <button class="gbtn" type="button" id="gBtn">${G}Google-ээр нэвтрэх</button>
+    <div class="or">эсвэл имэйлээр</div>
+    <form id="lf" style="display:grid;gap:12px">
+      <label>Имэйл<input id="lEmail" type="email" required autocomplete="email"></label>
+      <label>Нууц үг<input id="lPass" type="password" required autocomplete="current-password"></label>
+      <p class="err" id="lErr"></p>
+      <button class="btn red" type="submit">Нэвтрэх</button>
+    </form>
+    <a class="small" href="./">← Сайт руу буцах</a></div>`;
+  $('gBtn').onclick = async () => { $('lErr').textContent = ''; try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); } catch(e){ if (!/popup-closed|cancelled-popup/.test(e.code)) $('lErr').textContent = 'Нэвтэрч чадсангүй: ' + e.code; } };
+  $('lf').onsubmit = async e => { e.preventDefault(); $('lErr').textContent = ''; try { await fb.signInWithEmailAndPassword(fb.auth, $('lEmail').value.trim(), $('lPass').value); } catch(err){ $('lErr').textContent = /invalid-credential|wrong-password|user-not-found/.test(err.code) ? 'Имэйл эсвэл нууц үг буруу байна.' : 'Нэвтэрч чадсангүй: ' + err.code; } };
+}
+
+function meBar(){
+  $('me').innerHTML = `<span class="small">${esc(user.email)}</span><button class="btn ghost" type="button" id="out">Гарах</button>`;
+  $('out').onclick = () => fb.signOut(fb.auth);
+}
+
+async function loadAll(){
+  meBar();
+  $('app').innerHTML = '<p class="small">Захиалгуудыг ачаалж байна…</p>';
+  try {
+    const snap = await fb.getDocs(fb.collection(fb.db, 'orders'));
+    orders = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    dash();
+  } catch(e){
+    $('app').innerHTML = e.code === 'permission-denied'
+      ? `<div class="card center"><h2>Эрх алга</h2><p><strong>${esc(user.email)}</strong> хаягт админ эрх олгоогүй байна.</p><p class="small">Firebase → Firestore → Rules доторх админы жагсаалтад энэ имэйлийг нэмнэ үү.</p><button class="btn ghost" type="button" id="out2">Өөр бүртгэлээр нэвтрэх</button></div>`
+      : `<div class="card center"><h2>Алдаа</h2><p class="err">${esc(e.code || e.message)}</p></div>`;
+    if ($('out2')) $('out2').onclick = () => fb.signOut(fb.auth);
+  }
+}
+
+function dash(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const active = orders.filter(o => !['Гэрт хүргэсэн','Цуцалсан'].includes(o.status));
+  const revenue = orders.filter(o => o.status !== 'Цуцалсан').reduce((s, o) => s + (o.total || 0), 0);
+  const todayN = orders.filter(o => (o.createdAt?.seconds || 0) * 1000 >= today.getTime()).length;
+  $('app').innerHTML = `
+    <div class="stats">
+      <div class="card stat"><span class="small">Нийт захиалга</span><strong>${orders.length}</strong></div>
+      <div class="card stat"><span class="small">Өнөөдөр</span><strong>${todayN}</strong></div>
+      <div class="card stat"><span class="small">Идэвхтэй</span><strong>${active.length}</strong></div>
+      <div class="card stat"><span class="small">Нийт орлого</span><strong>${fmt(revenue)}</strong></div>
+    </div>
+    <div class="bar"><h2>Захиалгууд</h2>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Хайх: нэр, утас, имэйл…" aria-label="Хайх" value="${esc(filt.q)}">
+        <select id="sf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option>${STATUSES.map(s => `<option${filt.s === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+        <button class="btn ghost" type="button" id="reload">Шинэчлэх</button>
+      </div>
+    </div>
+    <div class="card tbl" id="tbl"></div>`;
+  $('q').oninput = e => { filt.q = e.target.value; table(); };
+  $('sf').onchange = e => { filt.s = e.target.value; table(); };
+  $('reload').onclick = loadAll;
+  table();
+}
+
+function table(){
+  const q = filt.q.trim().toLowerCase();
+  const list = orders.filter(o => (!filt.s || (o.status || STATUSES[0]) === filt.s) && (!q || [o.name, o.tel, o.email, o.addr, o.id].join(' ').toLowerCase().includes(q)));
+  $('tbl').innerHTML = list.length ? `<table><thead><tr><th>Дугаар / огноо</th><th>Харилцагч</th><th>Бараа</th><th>Төлбөр</th><th style="text-align:right">Дүн</th><th>Төлөв</th></tr></thead><tbody>${list.map(o => {
+    const s = o.status || STATUSES[0];
+    return `<tr>
+      <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div></td>
+      <td><strong>${esc(o.name)}</strong><div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
+      <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join('<br>')}</div></td>
+      <td>${esc(o.pay)}</td>
+      <td class="num">${fmt(o.total)}</td>
+      <td><select class="st" data-id="${o.id}" data-s="${esc(s)}" aria-label="Төлөв">${STATUSES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
+    </tr>`; }).join('')}</tbody></table>` : '<p class="empty">Захиалга олдсонгүй.</p>';
+  $('tbl').querySelectorAll('select.st').forEach(sel => sel.onchange = async () => {
+    const id = sel.dataset.id, v = sel.value;
+    try {
+      await fb.updateDoc(fb.doc(fb.db, 'orders', id), {status: v, updatedAt: fb.serverTimestamp()});
+      orders.find(o => o.id === id).status = v; sel.dataset.s = v; toast('Төлөв шинэчлэгдлээ');
+    } catch(e){ toast('Хадгалж чадсангүй: ' + (e.code || e.message)); sel.value = sel.dataset.s; }
+  });
+}
+
+async function init(){
+  if (!cfg.apiKey) return setupMsg();
+  try {
+    const [app, auth, fs] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
+    const a = app.initializeApp(cfg);
+    fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
+    auth.onAuthStateChanged(fb.auth, u => { user = u; u ? loadAll() : loginView(); });
+  } catch(e){ $('app').innerHTML = `<div class="card center"><h2>Алдаа</h2><p class="err">Firebase ачаалж чадсангүй.</p></div>`; console.error(e); }
+}
+init();
+</script>
+</body>
+</html>
