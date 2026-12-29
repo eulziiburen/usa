@@ -64,6 +64,11 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14
 table{width:100%;border-collapse:collapse;min-width:860px}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);font-weight:700;background:var(--soft)}
+.sortbtn{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;min-height:28px}
+.sortbtn.r{justify-content:flex-end;width:100%}
+.sortbtn:hover{color:var(--ink)}
+.sortbtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+th[aria-sort=ascending],th[aria-sort=descending]{color:var(--ink)}
 tr:last-child td{border-bottom:0}
 td .items{font-size:13px;color:var(--grey);max-width:280px}
 td.num{text-align:right;font-weight:800;white-space:nowrap}
@@ -151,6 +156,8 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
 <dialog id="odlg" aria-labelledby="odTitle">
   <div class="dh"><h3 id="odTitle">Захиалга</h3><button class="x" type="button" id="odClose" aria-label="Хаах">×</button></div>
   <form class="form" id="oform">
+    <label>Бүртгэлтэй хэрэглэгч<select id="o_user"></select></label>
+    <p class="hint" id="o_uhint">Хэрэглэгч сонговол энэ захиалга түүний «Миний захиалгууд» болон «Ачаагаа хянах» хэсэгт харагдана.</p>
     <div class="grid2">
       <label>Нэр<input id="o_name" required maxlength="120"></label>
       <label>Утас<input id="o_tel" maxlength="40"></label>
@@ -246,8 +253,8 @@ const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M
 const errText = e => e?.code === 'permission-denied' ? 'Эрх алга (Firestore Rules-ээ шалгана уу)' : (e?.code || e?.message || String(e));
 
 let fb = null, user = null, tab = 'orders';
-let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '', pcat = '';
-let admins = [], adminsErr = '', amOwner = false;
+let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '', pcat = '', pst = '', pmin = '', pmax = '', psort = {k:'pop', d:-1};
+let admins = [], adminsErr = '', amOwner = false, users = [], usersErr = '', uq = '';
 const myEmail = () => (user?.email || '').toLowerCase();
 function applyLists(){
   const ok = a => Array.isArray(a) && a.length;
@@ -296,7 +303,7 @@ async function loadAll(){
     products = pSnap.docs.map(d => ({...d.data(), id:d.id}));
     settings = {...DEFAULT_SETTINGS, ...(sDoc.exists() ? sDoc.data() : {})};
     applyLists();
-    await loadAdmins();
+    await Promise.all([loadAdmins(), loadUsers()]);
     shell();
   } catch(e){
     if (e.code === 'permission-denied'){
@@ -315,11 +322,11 @@ async function loadAll(){
 }
 
 function shell(){
-  const T = [['orders','Захиалга'],['products','Бараа'],['settings','Тохиргоо'],['admins','Админууд']];
-  const cnt = {orders:orders.length, products:products.length, admins:admins.length};
-  $('app').innerHTML = `<div class="tabs" role="tablist">${T.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k in cnt && !(k === 'admins' && adminsErr) ? ` (${cnt[k]})` : ''}</button>`).join('')}</div><div id="pane"></div>`;
+  const T = [['orders','Захиалга'],['products','Бараа'],['users','Хэрэглэгчид'],['settings','Тохиргоо'],['admins','Админууд']];
+  const cnt = {orders:orders.length, products:products.length, admins:admins.length, users:users.length};
+  $('app').innerHTML = `<div class="tabs" role="tablist">${T.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k in cnt && !(k === 'admins' && adminsErr) && !(k === 'users' && usersErr) ? ` (${cnt[k]})` : ''}</button>`).join('')}</div><div id="pane"></div>`;
   $('app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; shell(); });
-  ({orders:ordersPane, products:productsPane, settings:settingsPane, admins:adminsPane})[tab]();
+  ({orders:ordersPane, products:productsPane, users:usersPane, settings:settingsPane, admins:adminsPane})[tab]();
 }
 
 /* ---------- Захиалга ---------- */
@@ -357,7 +364,7 @@ function ordersTable(){
     const s = o.status || STATUSES[0];
     return `<tr>
       <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div>${o.trk ? `<div class="small">Ачаа: ${esc(o.trk)}</div>` : ''}${o.note ? `<div class="small" title="${esc(o.note)}">Тэмдэглэлтэй</div>` : ''}</td>
-      <td><strong>${esc(o.name)}</strong><div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
+      <td><strong>${esc(o.name)}</strong>${o.uid ? ' <span class="pill" title="Хэрэглэгч өөрийн бүртгэлээс хянана">Бүртгэлтэй</span>' : ''}<div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
       <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => (/^https:\/\//i.test(i.link || '') ? `<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a>` : esc(i.t)) + ' ×' + esc(i.qty)).join('<br>')}</div></td>
       <td>${esc(o.pay)}</td>
       <td class="num">${fmt(o.total)}</td>
@@ -382,9 +389,25 @@ function ordersTable(){
 
 /* ---------- Захиалга засах ---------- */
 let eOrder = null, oItems = [];
-function openOrder(o){
+const uLabel = u => [u.name, u.email].filter(Boolean).join(' · ') || u.id;
+function fillUserSelect(uid){
+  const known = users.some(u => u.id === uid);
+  $('o_user').innerHTML = `<option value="">— Бүртгэлгүй (зөвхөн админд харагдана) —</option>`
+    + (uid && !known ? `<option value="${esc(uid)}">Бүртгэлтэй хэрэглэгч (${esc(uid.slice(0, 8))}…)</option>` : '')
+    + users.map(u => `<option value="${esc(u.id)}">${esc(uLabel(u))}</option>`).join('');
+  $('o_user').value = uid || '';
+  $('o_user').disabled = !!usersErr && !uid;
+  $('o_uhint').textContent = usersErr ? 'Хэрэглэгчдийн жагсаалт уншигдсангүй: Firestore Rules-ээ шинэчилнэ үү.' : 'Хэрэглэгч сонговол энэ захиалга түүний «Миний захиалгууд» болон «Ачаагаа хянах» хэсэгт харагдана.';
+}
+$('o_user').onchange = () => {
+  const u = users.find(x => x.id === $('o_user').value); if (!u) return;
+  // Хоосон талбаруудыг хэрэглэгчийн бүртгэлээс бөглөнө
+  [['o_name', u.name], ['o_email', u.email], ['o_tel', u.tel], ['o_addr', u.addr]].forEach(([id, v]) => { if (v && !$(id).value.trim()) $(id).value = v; });
+};
+function openOrder(o, forUser){
   eOrder = o || null;
   $('odTitle').textContent = o ? `#${o.id.slice(0, 6).toUpperCase()} захиалга засах` : 'Шинэ захиалга';
+  fillUserSelect(o ? o.uid || '' : forUser?.id || '');
   const pays = [...new Set([...PAYS, o?.pay].filter(Boolean))];
   $('o_pay').innerHTML = pays.map(p => `<option${p === (o?.pay || PAYS[0]) ? ' selected' : ''}>${esc(p)}</option>`).join('');
   const sts = [...new Set([...STATUSES, o?.status].filter(Boolean))];
@@ -395,6 +418,7 @@ function openOrder(o){
   oItems = (o?.items || []).map(i => ({t:i.t || '', qty:+i.qty || 1, price:+i.price || 0, link:i.link || ''}));
   if (!oItems.length) oItems.push({t:'', qty:1, price:0, link:''});
   $('o_err').textContent = '';
+  if (!o && forUser) $('o_user').onchange();
   drawItems();
   $('odlg').showModal();
 }
@@ -434,20 +458,66 @@ $('oform').onsubmit = async e => {
   if (bad){ $('o_err').textContent = `"${bad.t}" барааны линк https:// -ээр эхлэх ёстой.`; return; }
   const status = $('o_status').value;
   const data = {name:$('o_name').value.trim(), tel:$('o_tel').value.trim(), email:$('o_email').value.trim(), addr:$('o_addr').value.trim(),
-    pay:$('o_pay').value, status, trk:$('o_trk').value.trim(), note:$('o_note').value.trim(), ...c, updatedAt:fb.serverTimestamp()};
+    pay:$('o_pay').value, status, trk:$('o_trk').value.trim(), note:$('o_note').value.trim(), ...c, uid:$('o_user').value, updatedAt:fb.serverTimestamp()};
   try {
     if (eOrder){
       if (status !== eOrder.status) data.hist = [...(eOrder.hist || []), {s:status, at:Date.now()}];
       await fb.updateDoc(fb.doc(fb.db, 'orders', eOrder.id), data);
       Object.assign(eOrder, data);
     } else {
-      Object.assign(data, {uid:'', source:'admin', createdBy:myEmail(), hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
+      Object.assign(data, {source:'admin', createdBy:myEmail(), hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
       const ref = await fb.addDoc(fb.collection(fb.db, 'orders'), data);
       orders.unshift({...data, id:ref.id, createdAt:{seconds:Math.floor(Date.now() / 1000)}});
     }
     $('odlg').close(); toast('Захиалга хадгалагдлаа'); shell();
   } catch(err){ $('o_err').textContent = 'Хадгалж чадсангүй: ' + errText(err); }
 };
+
+/* ---------- Хэрэглэгчид ---------- */
+async function loadUsers(){
+  usersErr = '';
+  try {
+    const snap = await fb.getDocs(fb.collection(fb.db, 'users'));
+    users = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  } catch(e){ users = []; usersErr = e.code === 'permission-denied' ? 'rules' : errText(e); }
+}
+const dt = t => t ? new Date(t).toLocaleDateString('mn-MN') : '—';
+function usersPane(){
+  if (usersErr){
+    $('pane').innerHTML = `<div class="card center"><h2>Хэрэглэгчид уншигдсангүй</h2>${usersErr === 'rules'
+      ? '<p>Firestore Rules-д хэрэглэгчийн хэсэг нэмэгдээгүй байна. Репогийн шинэ <code>firestore.rules</code>-ийг Firebase console → Firestore Database → Rules руу хуулж, Publish дарна уу.</p>'
+      : `<p class="err">${esc(usersErr)}</p>`}</div>`;
+    return;
+  }
+  const byUser = {};
+  orders.forEach(o => { if (o.uid) (byUser[o.uid] ||= []).push(o); });
+  const words = uq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = users.filter(u => !words.length || (h => words.every(w => h.includes(w)))([u.name, u.email, u.tel, u.addr].join(' ').toLowerCase()));
+  const weekAgo = Date.now() - 7 * 864e5;
+  $('pane').innerHTML = `
+    <div class="stats">
+      <div class="card stat"><span class="small">Бүртгэлтэй хэрэглэгч</span><strong>${users.length}</strong></div>
+      <div class="card stat"><span class="small">Сүүлийн 7 хоногт бүртгүүлсэн</span><strong>${users.filter(u => (u.createdAt || 0) >= weekAgo).length}</strong></div>
+      <div class="card stat"><span class="small">Захиалга өгсөн</span><strong>${users.filter(u => byUser[u.id]).length}</strong></div>
+    </div>
+    <div class="bar"><h2>Хэрэглэгчид</h2><div class="tools"><input id="uq" type="search" placeholder="Нэр, имэйл, утас…" aria-label="Хэрэглэгч хайх" value="${esc(uq)}"><button class="btn ghost" type="button" id="ureload">Шинэчлэх</button></div></div>
+    <p class="hint" style="margin-bottom:10px">Сайт дээр бүртгүүлсэн эсвэл нэвтэрсэн хүн бүр энд автоматаар орно. «+ Захиалга» дарж тухайн хүнд захиалга үүсгэвэл тэр өөрийн бүртгэлээс захиалгаа хянана.</p>
+    <div class="card tbl">${list.length ? `<table><thead><tr><th>Хэрэглэгч</th><th>Утас / хаяг</th><th>Бүртгүүлсэн</th><th>Сүүлд орсон</th><th>Захиалга</th><th></th></tr></thead><tbody>${list.map(u => {
+      const os = byUser[u.id] || [];
+      const sum = os.filter(o => o.status !== CANCEL).reduce((s, o) => s + (o.total || 0), 0);
+      return `<tr>
+        <td><strong>${esc(u.name || '—')}</strong><div class="small">${esc(u.email)}</div><div class="small">${u.provider === 'google.com' ? 'Google' : 'Имэйл'}</div></td>
+        <td><div class="small">${esc(u.tel || '—')}</div><div class="small">${esc(u.addr || '')}</div></td>
+        <td class="small">${dt(u.createdAt)}</td>
+        <td class="small">${dt(u.lastLogin)}</td>
+        <td><span class="pill">${os.length}</span>${sum ? `<div class="small">${fmt(sum)}</div>` : ''}</td>
+        <td class="acts"><button class="btn red sm" type="button" data-uorder="${esc(u.id)}">+ Захиалга</button>${os.length ? `<button class="btn ghost sm" type="button" data-uview="${esc(u.id)}">Захиалгууд</button>` : ''}</td>
+      </tr>`; }).join('')}</tbody></table>` : `<div class="empty">${users.length ? 'Хэрэглэгч олдсонгүй.' : 'Одоогоор бүртгэлтэй хэрэглэгч алга. Хэн нэгэн сайт дээр бүртгүүлэх эсвэл нэвтрэхэд энд гарна.'}</div>`}</div>`;
+  $('uq').oninput = e => { uq = e.target.value; const pos = e.target.selectionStart; usersPane(); $('uq').focus(); $('uq').setSelectionRange(pos, pos); };
+  $('ureload').onclick = async () => { await loadUsers(); shell(); };
+  $('pane').querySelectorAll('[data-uorder]').forEach(b => b.onclick = () => openOrder(null, users.find(u => u.id === b.dataset.uorder)));
+  $('pane').querySelectorAll('[data-uview]').forEach(b => b.onclick = () => { const u = users.find(x => x.id === b.dataset.uview); filt.q = u.email || u.name || ''; tab = 'orders'; shell(); });
+}
 
 /* ---------- Админууд ---------- */
 async function loadAdmins(){
@@ -514,18 +584,35 @@ function productsPane(){
     $('seed').onclick = seedProducts; $('padd0').onclick = () => openProduct();
     return;
   }
-  $('pane').innerHTML = `<div class="bar"><h2>Бараа</h2><div class="tools"><input id="pq" type="search" placeholder="Бараа эсвэл ангилал хайх…" aria-label="Бараа хайх" value="${esc(pq)}"><select id="pcf" aria-label="Ангиллаар шүүх"><option value="">Бүх ангилал</option>${CATS.map(([k, n]) => `<option value="${esc(k)}"${pcat === k ? ' selected' : ''}>${esc(n)} (${products.filter(p => p.cat === k).length})</option>`).join('')}${products.some(p => !CATNAME[p.cat]) ? `<option value="?"${pcat === '?' ? ' selected' : ''}>Ангилалгүй (${products.filter(p => !CATNAME[p.cat]).length})</option>` : ''}</select><button class="btn red" type="button" id="padd">+ Бараа нэмэх</button></div></div><div class="card tbl" id="ptbl"></div>`;
+  $('pane').innerHTML = `<div class="bar"><h2>Бараа</h2><div class="tools"><input id="pq" type="search" placeholder="Бараа эсвэл ангилал хайх…" aria-label="Бараа хайх" value="${esc(pq)}"><select id="pcf" aria-label="Ангиллаар шүүх"><option value="">Бүх ангилал</option>${CATS.map(([k, n]) => `<option value="${esc(k)}"${pcat === k ? ' selected' : ''}>${esc(n)} (${products.filter(p => p.cat === k).length})</option>`).join('')}${products.some(p => !CATNAME[p.cat]) ? `<option value="?"${pcat === '?' ? ' selected' : ''}>Ангилалгүй (${products.filter(p => !CATNAME[p.cat]).length})</option>` : ''}</select>
+    <select id="psf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option><option value="on"${pst === 'on' ? ' selected' : ''}>Харагдана</option><option value="off"${pst === 'off' ? ' selected' : ''}>Нуусан</option><option value="sale"${pst === 'sale' ? ' selected' : ''}>Хямдралтай</option></select>
+    <input id="pmin" type="number" min="0" step="any" placeholder="Үнэ $ доод" aria-label="Үнийн доод хязгаар ($)" value="${esc(pmin)}" style="width:120px">
+    <input id="pmax" type="number" min="0" step="any" placeholder="Үнэ $ дээд" aria-label="Үнийн дээд хязгаар ($)" value="${esc(pmax)}" style="width:120px">
+    <button class="btn ghost" type="button" id="pclr">Цэвэрлэх</button>
+    <button class="btn red" type="button" id="padd">+ Бараа нэмэх</button></div></div><p class="hint" id="pcount" style="margin-bottom:10px"></p><div class="card tbl" id="ptbl"></div>`;
   $('pq').oninput = e => { pq = e.target.value; productsTable(); };
   $('pcf').onchange = e => { pcat = e.target.value; productsTable(); };
+  $('psf').onchange = e => { pst = e.target.value; productsTable(); };
+  $('pmin').oninput = e => { pmin = e.target.value; productsTable(); };
+  $('pmax').oninput = e => { pmax = e.target.value; productsTable(); };
+  $('pclr').onclick = () => { pq = pcat = pst = pmin = pmax = ''; psort = {k:'pop', d:-1}; productsPane(); };
   $('padd').onclick = () => openProduct();
   productsTable();
 }
 function productsTable(){
   const words = pq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const lo = pmin === '' ? -Infinity : +pmin, hi = pmax === '' ? Infinity : +pmax;
+  const SK = {t:p => (p.t || '').toLowerCase(), cat:p => (CATNAME[p.cat] || '~').toLowerCase(), usd:p => +p.usd || 0, kg:p => +p.kg || 0,
+    price:p => cost(p.usd, p.kg), active:p => p.active === false ? 1 : 0, pop:p => +p.pop || 0};
+  const key = SK[psort.k] || SK.pop;
   const list = products.filter(p => (!pcat || (pcat === '?' ? !CATNAME[p.cat] : p.cat === pcat))
+    && (!pst || (pst === 'on' ? p.active !== false : pst === 'off' ? p.active === false : +p.old > +p.usd))
+    && (+p.usd || 0) >= lo && (+p.usd || 0) <= hi
     && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, CATNAME[p.cat], p.cat].join(' ').toLowerCase())))
-    .sort((a, b) => (+b.pop || 0) - (+a.pop || 0));
-  $('ptbl').innerHTML = list.length ? `<table><thead><tr><th></th><th>Бараа</th><th>Ангилал</th><th style="text-align:right">Үнэ ($)</th><th style="text-align:right">Жин</th><th style="text-align:right">Сайтын үнэ</th><th>Төлөв</th><th></th></tr></thead><tbody>${list.map(p => `<tr>
+    .sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * psort.d; });
+  $('pcount').textContent = `${list.length} / ${products.length} бараа`;
+  const th = (k, label, right) => `<th${right ? ' style="text-align:right"' : ''} aria-sort="${psort.k === k ? (psort.d > 0 ? 'ascending' : 'descending') : 'none'}"><button class="sortbtn${right ? ' r' : ''}" type="button" data-sort="${k}">${label}<span aria-hidden="true">${psort.k === k ? (psort.d > 0 ? ' ▲' : ' ▼') : ' ↕'}</span></button></th>`;
+  $('ptbl').innerHTML = list.length ? `<table><thead><tr><th></th>${th('t', 'Бараа')}${th('cat', 'Ангилал')}${th('usd', 'Үнэ ($)', 1)}${th('kg', 'Жин', 1)}${th('price', 'Сайтын үнэ', 1)}${th('active', 'Төлөв')}<th></th></tr></thead><tbody>${list.map(p => `<tr>
       <td>${/^https?:\/\//i.test(p.img || '') ? `<img class="thumb" src="${esc(p.img)}" alt="">` : `<span class="thumb">${esc((CATNAME[p.cat] || '?').slice(0, 3))}</span>`}</td>
       <td><strong>${esc(p.t)}</strong><div class="small">${esc(p.d)}</div></td>
       <td>${esc(CATNAME[p.cat] || p.cat)}</td>
@@ -535,6 +622,12 @@ function productsTable(){
       <td>${p.active === false ? '<span class="pill off">Нуусан</span>' : '<span class="pill">Харагдана</span>'}</td>
       <td class="acts"><button class="btn ghost sm" type="button" data-edit="${esc(p.id)}">Засах</button><button class="btn danger sm" type="button" data-delp="${esc(p.id)}">Устгах</button></td>
     </tr>`).join('')}</tbody></table>` : '<div class="empty">Бараа олдсонгүй.</div>';
+  $('ptbl').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
+    const k = b.dataset.sort;
+    psort = psort.k === k ? {k, d:-psort.d} : {k, d:['usd', 'kg', 'price', 'pop'].includes(k) ? -1 : 1};
+    productsTable();
+    $('ptbl').querySelector(`[data-sort="${k}"]`)?.focus();
+  });
   $('ptbl').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openProduct(products.find(p => p.id === b.dataset.edit)));
   $('ptbl').querySelectorAll('[data-delp]').forEach(b => b.onclick = async () => {
     const p = products.find(x => x.id === b.dataset.delp);

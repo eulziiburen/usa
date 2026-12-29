@@ -936,7 +936,7 @@ function render(){
       if (up){
         const cred = await fb.createUserWithEmailAndPassword(fb.auth, email, pass);
         await fb.updateProfile(cred.user, {displayName: $('aName').value.trim()});
-        user = fb.auth.currentUser; renderBtn(); announce();
+        user = fb.auth.currentUser; renderBtn(); announce(); saveUser();
         toast('Бүртгэл үүслээ');
       } else {
         await fb.signInWithEmailAndPassword(fb.auth, email, pass);
@@ -964,12 +964,23 @@ function announce(){
   document.dispatchEvent(new CustomEvent('eb:user', {detail: user ? {uid:user.uid, name:user.displayName || '', email:user.email} : null}));
 }
 
+// Бүртгэл: нэвтрэх, бүртгүүлэх бүрт users/{uid}-д хадгална (админы «Хэрэглэгчид» табд харагдана)
+async function saveUser(extra = {}){
+  if (!fb || !user) return;
+  const m = user.metadata || {};
+  const data = {email:user.email || '', emailLower:(user.email || '').toLowerCase(), provider:user.providerData?.[0]?.providerId || 'password',
+    lastLogin:Date.now(), ...(m.creationTime ? {createdAt:Date.parse(m.creationTime)} : {}), ...extra};
+  if (user.displayName) data.name = user.displayName;
+  try { await fb.setDoc(fb.doc(fb.db, 'users', user.uid), data, {merge:true}); } catch(err){ console.warn('Бүртгэл хадгалж чадсангүй', err.code || err); }
+}
+
 document.addEventListener('eb:order', async e => {
   if (!fb || !user) return;
   try {
     const status = e.detail.status || 'Захиалга авсан';
     await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status, hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
     toast('Захиалга таны бүртгэлд хадгалагдлаа');
+    saveUser({...(e.detail.tel ? {tel:e.detail.tel} : {}), ...(e.detail.addr ? {addr:e.detail.addr} : {}), ...(e.detail.name && !user.displayName ? {name:e.detail.name} : {})});
   } catch(err){ toast('Захиалга хадгалж чадсангүй'); console.error(err); }
 });
 
@@ -995,7 +1006,7 @@ async function init(){
     fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
     fb.auth.languageCode = 'mn';
     window.EB_LIVE = true;
-    auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); });
+    auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); if (u) saveUser(); });
     loadData();
   } catch(err){ console.error('Firebase ачаалж чадсангүй', err); }
 }

@@ -37,6 +37,13 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // Хэрэглэгчийн бүртгэл: хэрэглэгч өөрийнхөө мэдээллийг бичиж уншина, админ бүгдийг харж засна.
+    match /users/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow delete: if isAdmin();
+    }
+
     // Админы жагсаалт: админ уншина, зөвхөн эзэн нэмж хасна.
     match /admins/{email} {
       allow read: if isAdmin();
