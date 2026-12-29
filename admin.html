@@ -98,6 +98,14 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
 .lrow{grid-template-columns:repeat(var(--n,2),minmax(0,1fr)) auto}
 .lrow textarea{min-height:44px}
 .list{display:grid;gap:8px}
+.catpick{display:grid;gap:8px;grid-column:1/-1}
+.catrow{display:flex;gap:8px;align-items:center}
+.catrow select{flex:1}
+.catnew{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:var(--soft);border-radius:14px}
+.catnew[hidden]{display:none}
+.catnew input{flex:1 1 200px}
+.catnew .err{flex-basis:100%;margin:0}
+.catnew .err:empty{display:none}
 .hint{font-size:13px;color:var(--grey);margin:0}
 @media(max-width:720px){.irow,.lrow{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -119,7 +127,15 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
     <label>Нэр<input id="p_t" required maxlength="120"></label>
     <label>Тайлбар<input id="p_d" maxlength="200"></label>
     <div class="grid2">
-      <label>Ангилал<select id="p_cat"></select></label>
+      <div class="catpick">
+        <label>Ангилал<span class="catrow"><select id="p_cat"></select><button class="btn ghost sm" type="button" id="catNew">+ Шинэ ангилал</button></span></label>
+        <div class="catnew" id="catBox" hidden>
+          <input id="catName" maxlength="40" placeholder="Ангиллын нэр, жишээ нь Гэр ахуй" aria-label="Шинэ ангиллын нэр">
+          <button class="btn red sm" type="button" id="catSave">Нэмэх</button>
+          <button class="btn ghost sm" type="button" id="catCancel">Болих</button>
+          <p class="err" id="catErr"></p>
+        </div>
+      </div>
       <label>Эрэлт (0–100, их нь эхэнд)<input id="p_pop" type="number" min="0" max="100" step="1"></label>
       <label>Үнэ ($)<input id="p_usd" type="number" min="0" step="0.01" required></label>
       <label>Хямдралаас өмнөх үнэ ($)<input id="p_old" type="number" min="0" step="0.01" placeholder="хоосон бол хямдралгүй"></label>
@@ -540,7 +556,9 @@ applyLists();
 function openProduct(p){
   editing = p || null;
   $('pdTitle').textContent = p ? 'Бараа засах' : 'Шинэ бараа';
-  $('p_t').value = p?.t || ''; $('p_d').value = p?.d || ''; $('p_cat').value = p?.cat || 'tech';
+  $('p_t').value = p?.t || ''; $('p_d').value = p?.d || ''; $('p_cat').value = CATNAME[p?.cat] ? p.cat : (CATS[0]?.[0] || '');
+  if (p?.cat && !CATNAME[p.cat]){ $('p_cat').insertAdjacentHTML('beforeend', `<option value="${esc(p.cat)}" data-tmp>${esc(p.cat)} (устсан ангилал)</option>`); $('p_cat').value = p.cat; }
+  $('catBox').hidden = true;
   $('p_pop').value = p?.pop ?? 50; $('p_usd').value = p?.usd ?? ''; $('p_old').value = +p?.old ? p.old : '';
   $('p_kg').value = p?.kg ?? ''; $('p_img').value = p?.img || ''; $('p_active').checked = p ? p.active !== false : true;
   $('p_err').textContent = ''; prevProduct();
@@ -551,6 +569,40 @@ function prevProduct(){
   $('p_prev').innerHTML = `Сайт дээрх үнэ: <strong>${fmt(cost(usd, kg))}</strong> <span class="small">($${usd} × ${settings.rate}₮ + ${settings.feePct}% шимтгэл + ${Math.max(.1, kg)} кг × ${fmt(settings.kg)})</span>`;
 }
 ['p_usd', 'p_kg'].forEach(id => $(id).addEventListener('input', prevProduct));
+
+// Бараа нэмэх цонхноос шууд шинэ ангилал үүсгэх (config/site → cats-д хадгална)
+const LAT = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',ө:'u',п:'p',р:'r',с:'s',т:'t',у:'u',ү:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
+function catId(name){
+  let id = name.toLowerCase().split('').map(c => LAT[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'cat';
+  const base = id; let n = 2;
+  while (CATNAME[id] || id === 'all') id = base + '-' + n++;
+  return id;
+}
+const catClose = () => { $('catBox').hidden = true; $('catErr').textContent = ''; $('catNew').focus(); };
+$('catNew').onclick = () => { $('catBox').hidden = false; $('catName').value = ''; $('catErr').textContent = ''; $('catName').focus(); };
+$('catCancel').onclick = catClose;
+$('catName').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('catSave').click(); } else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); catClose(); } });
+$('catSave').onclick = async () => {
+  const name = $('catName').value.trim();
+  $('catErr').textContent = '';
+  if (!name){ $('catErr').textContent = 'Ангиллын нэрээ бичнэ үү.'; $('catName').focus(); return; }
+  const same = CATS.find(([, n]) => n.toLowerCase() === name.toLowerCase());
+  if (same){ $('p_cat').value = same[0]; catClose(); toast(`"${same[1]}" ангилал аль хэдийн байна, сонгогдлоо.`); return; }
+  const id = catId(name);
+  const cats = [...CATS.map(([i, n]) => ({id:i, name:n})), {id, name}];
+  const btn = $('catSave'); btn.disabled = true;
+  try {
+    await fb.setDoc(fb.doc(fb.db, 'config', 'site'), {cats, updatedAt:fb.serverTimestamp()}, {merge:true});
+    settings = {...settings, cats};
+    const keep = $('p_cat').querySelector('[data-tmp]');
+    applyLists();
+    if (keep) $('p_cat').append(keep);
+    $('p_cat').value = id;
+    catClose();
+    toast(`"${name}" ангилал нэмэгдлээ.`);
+  } catch(err){ $('catErr').textContent = 'Хадгалж чадсангүй: ' + errText(err); }
+  btn.disabled = false;
+};
 $('pdClose').onclick = $('pdCancel').onclick = () => $('pdlg').close();
 $('pform').onsubmit = async e => {
   e.preventDefault(); $('p_err').textContent = '';
