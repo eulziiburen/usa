@@ -93,6 +93,13 @@ dialog::backdrop{background:rgba(5,12,28,.5);backdrop-filter:blur(3px)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:100}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
+.irow,.lrow{display:grid;gap:8px;align-items:center;padding:10px;background:var(--soft);border-radius:14px}
+.irow{grid-template-columns:minmax(0,2fr) 76px 120px minmax(0,1.6fr) auto}
+.lrow{grid-template-columns:repeat(var(--n,2),minmax(0,1fr)) auto}
+.lrow textarea{min-height:44px}
+.list{display:grid;gap:8px}
+.hint{font-size:13px;color:var(--grey);margin:0}
+@media(max-width:720px){.irow,.lrow{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -125,17 +132,65 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
     <div class="tools" style="justify-content:flex-end"><button class="btn ghost" type="button" id="pdCancel">Болих</button><button class="btn red" type="submit">Хадгалах</button></div>
   </form>
 </dialog>
+<dialog id="odlg" aria-labelledby="odTitle">
+  <div class="dh"><h3 id="odTitle">Захиалга</h3><button class="x" type="button" id="odClose" aria-label="Хаах">×</button></div>
+  <form class="form" id="oform">
+    <div class="grid2">
+      <label>Нэр<input id="o_name" required maxlength="120"></label>
+      <label>Утас<input id="o_tel" maxlength="40"></label>
+      <label>Имэйл<input id="o_email" type="email" maxlength="120"></label>
+      <label>Төлбөр<select id="o_pay"></select></label>
+      <label>Төлөв<select id="o_status"></select></label>
+      <label>Ачааны дугаар<input id="o_trk" maxlength="60" placeholder="жишээ нь 1Z999AA10123456784"></label>
+    </div>
+    <label>Хаяг<input id="o_addr" maxlength="300"></label>
+    <div class="bar" style="margin:0"><h3>Бараа</h3><button class="btn ghost sm" type="button" id="oiAdd">+ Бараа нэмэх</button></div>
+    <p class="hint">Нэр · тоо · нэгжийн үнэ (₮) · линк</p>
+    <div class="list" id="oitems"></div>
+    <label>УБ доторх хүргэлт (₮)<input id="o_del" type="number" min="0" step="any"></label>
+    <label>Тэмдэглэл<textarea id="o_note" maxlength="1000"></textarea></label>
+    <p class="hint">Тэмдэглэл сайт дээр харагдахгүй, гэхдээ захиалагч өөрийн бүртгэлээр уншиж болохуйц газар хадгалагдана. Нууц мэдээлэл бичихгүй байна уу.</p>
+    <p class="preview" id="o_sum"></p>
+    <p class="err" id="o_err"></p>
+    <div class="tools" style="justify-content:flex-end"><button class="btn ghost" type="button" id="odCancel">Болих</button><button class="btn red" type="submit">Хадгалах</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="firebase-config.js"></script>
 <script type="module">
 const cfg = window.FIREBASE_CONFIG || {};
 const CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
-const STATUSES = ['Захиалга авсан','АНУ-д худалдаж авсан','АНУ-ын агуулахад ирсэн','Онгоцонд ачигдсан','Улаанбаатарт ирсэн','Гэрт хүргэсэн','Цуцалсан'];
-const CATS = [['tech','Электрон'],['shoes','Гутал'],['wear','Хувцас'],['bag','Цүнх'],['vita','Витамин'],['beauty','Гоо сайхан'],['kids','Хүүхэд']];
-const CATNAME = Object.fromEntries(CATS);
+const CANCEL = 'Цуцалсан';
+const PAYS = ['QPay','Банкны шилжүүлэг','Карт','Бэлэн'];
+// Ангилал, төлөвийг Тохиргоо табаас засна (config/site → cats, statuses)
+let STATUSES = [], CATS = [], CATNAME = {};
 const DEFAULT_SETTINGS = {
   rate:3450, kg:9900, feePct:8, dutyFree:200, local:5000, freeOver:100000,
+  cats:[{id:'tech',name:'Электрон'},{id:'shoes',name:'Гутал'},{id:'wear',name:'Хувцас'},{id:'bag',name:'Цүнх'},{id:'vita',name:'Витамин'},{id:'beauty',name:'Гоо сайхан'},{id:'kids',name:'Хүүхэд'}],
+  statuses:['Захиалга авсан','АНУ-д худалдаж авсан','АНУ-ын агуулахад ирсэн','Онгоцонд ачигдсан','Улаанбаатарт ирсэн','Гэрт хүргэсэн'],
+  facts:[{big:'7–14', text:'хоногт хүргэнэ'},{big:'{kg}', text:'1 кг-ийн карго'},{big:'{items}', text:'бэлэн бараа'}],
+  how:[
+    {t:'Сонгох', p:'Бэлэн барааг сагслах эсвэл АНУ-ын дэлгүүрийн линкээ оруулна.'},
+    {t:'Бид худалдаж авна', p:'Төгрөгөөр төлөөд, бид АНУ-д захиалж агуулахдаа хүлээн авна.'},
+    {t:'Гэрт хүргэнэ', p:'Агаараар 7–14 хоногт ирж, Улаанбаатарт хаягаар хүргэнэ.'}
+  ],
+  info:[
+    {big:'{kg}', t:'1 кг-ийн агаарын карго', p:'Жинг 0.1 кг-аар бодно. Том оврын барааг эзэлхүүнээр нь тооцно.'},
+    {big:'0%', t:'$200 хүртэл гаалийн татвар', p:'Хувь хүний илгээмж $200-оос давбал гаалийн татвар, НӨАТ нэмэгдэнэ. Тооцоолуур үүнийг тусгадаг.'},
+    {big:'100%', t:'Даатгалтай', p:'Зам дээр гэмтсэн, алга болсон барааны төлбөрийг бүтнээр нь буцаана.'}
+  ],
+  stores:[
+    {d:'amazon.com', n:'Amazon', free:35, fee:6.99}, {d:'walmart.com', n:'Walmart', free:35, fee:6.99},
+    {d:'target.com', n:'Target', free:35, fee:5.99}, {d:'bestbuy.com', n:'Best Buy', free:35, fee:5.99},
+    {d:'nike.com', n:'Nike', free:50, fee:5}, {d:'apple.com', n:'Apple', free:0, fee:0},
+    {d:'ebay.com', n:'eBay'}, {d:'etsy.com', n:'Etsy'}, {d:'iherb.com', n:'iHerb'}, {d:'costco.com', n:'Costco'},
+    {d:'sephora.com', n:'Sephora'}, {d:'macys.com', n:"Macy's"}, {d:'nordstrom.com', n:'Nordstrom'}, {d:'adidas.com', n:'Adidas'},
+    {d:'newbalance.com', n:'New Balance'}, {d:'gap.com', n:'Gap'}, {d:'carters.com', n:"Carter's"}, {d:'ulta.com', n:'Ulta'}
+  ],
+  calcLead:'АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.',
+  shopNote:'Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.',
+  footerText:'Америкаас захиалга, карго, хүргэлт.',
   eyebrow:'АНУ → Улаанбаатар · агаарын карго',
   heroTitle:'Америкийн барааг *Улаанбаатарт* 7–14 хоногт',
   heroText:'Бэлэн бараанаас сонгох, эсвэл АНУ-ын дурын онлайн дэлгүүрийн линкээ илгээгээрэй. Бид худалдаж аваад, агаараар ачиж, гэрт тань хүргэнэ. Үнийг төгрөгөөр урьдчилан харна.',
@@ -176,6 +231,15 @@ const errText = e => e?.code === 'permission-denied' ? 'Эрх алга (Firesto
 
 let fb = null, user = null, tab = 'orders';
 let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '';
+let admins = [], adminsErr = '', amOwner = false;
+const myEmail = () => (user?.email || '').toLowerCase();
+function applyLists(){
+  const ok = a => Array.isArray(a) && a.length;
+  CATS = (ok(settings.cats) ? settings.cats : DEFAULT_SETTINGS.cats).filter(c => c && c.id).map(c => [c.id, c.name || c.id]);
+  CATNAME = Object.fromEntries(CATS);
+  STATUSES = [...(ok(settings.statuses) ? settings.statuses : DEFAULT_SETTINGS.statuses).filter(Boolean), CANCEL];
+  $('p_cat').innerHTML = CATS.map(([k, n]) => `<option value="${esc(k)}">${esc(n)}</option>`).join('');
+}
 const cost = (usd, kg) => Math.ceil(((+usd || 0) * settings.rate * (1 + settings.feePct / 100) + Math.max(.1, +kg || 0) * settings.kg) / 100) * 100;
 
 /* ---------- Нэвтрэх ---------- */
@@ -215,10 +279,16 @@ async function loadAll(){
     orders = oSnap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     products = pSnap.docs.map(d => ({...d.data(), id:d.id}));
     settings = {...DEFAULT_SETTINGS, ...(sDoc.exists() ? sDoc.data() : {})};
+    applyLists();
+    await loadAdmins();
     shell();
   } catch(e){
     if (e.code === 'permission-denied'){
-      $('app').innerHTML = `<div class="card center"><h2>Эрх алга</h2><p><strong>${esc(user.email)}</strong> хаягт админ эрх олгоогүй байна.</p><p class="small">Firebase → Firestore → Rules доторх админы жагсаалтад энэ имэйлийг нэмнэ үү. Мөн Google-ээр нэвтэрсэн эсэхээ шалгаарай.</p><button class="btn ghost" type="button" id="out2">Өөр бүртгэлээр нэвтрэх</button></div>`;
+      const unverified = user && !user.emailVerified;
+      $('app').innerHTML = `<div class="card center"><h2>Эрх алга</h2><p><strong>${esc(user.email)}</strong> хаягт админ эрх олгоогүй байна.</p>
+        ${unverified ? '<p class="small">Энэ имэйл баталгаажаагүй байна. Админ хэсэгт зөвхөн баталгаажсан имэйлээр орно. <strong>Google-ээр нэвтрэх</strong>-ийг ашиглана уу.</p>' : ''}
+        <p class="small">Эзэн бол: Firebase → Firestore → Rules таб руу <code>firestore.rules</code> файлыг хуулж, <code>OWNER_EMAIL</code>-ийг өөрийн имэйлээр солиод Publish дарна. Бусад хүнд эрхийг эзэн «Админууд» табаас өгнө.</p>
+        <button class="btn ghost" type="button" id="out2">Өөр бүртгэлээр нэвтрэх</button></div>`;
       $('out2').onclick = () => fb.signOut(fb.auth);
     } else if (e.code === 'not-found' || /database .* does not exist|NOT_FOUND/i.test(e.message || '')){
       $('app').innerHTML = `<div class="card center"><h2>Firestore үүсээгүй</h2><p>Firebase console → Build → Firestore Database → <strong>Create database</strong> дарж мэдээллийн сангаа үүсгэнэ үү.</p></div>`;
@@ -229,10 +299,11 @@ async function loadAll(){
 }
 
 function shell(){
-  const T = [['orders','Захиалга'],['products','Бараа'],['settings','Тохиргоо']];
-  $('app').innerHTML = `<div class="tabs" role="tablist">${T.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k === 'orders' ? ` (${orders.length})` : k === 'products' ? ` (${products.length})` : ''}</button>`).join('')}</div><div id="pane"></div>`;
+  const T = [['orders','Захиалга'],['products','Бараа'],['settings','Тохиргоо'],['admins','Админууд']];
+  const cnt = {orders:orders.length, products:products.length, admins:admins.length};
+  $('app').innerHTML = `<div class="tabs" role="tablist">${T.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k in cnt && !(k === 'admins' && adminsErr) ? ` (${cnt[k]})` : ''}</button>`).join('')}</div><div id="pane"></div>`;
   $('app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; shell(); });
-  ({orders:ordersPane, products:productsPane, settings:settingsPane})[tab]();
+  ({orders:ordersPane, products:productsPane, settings:settingsPane, admins:adminsPane})[tab]();
 }
 
 /* ---------- Захиалга ---------- */
@@ -251,40 +322,171 @@ function ordersPane(){
     <div class="bar"><h2>Захиалгууд</h2>
       <div class="tools">
         <input id="q" type="search" placeholder="Хайх: нэр, утас, имэйл…" aria-label="Хайх" value="${esc(filt.q)}">
-        <select id="sf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option>${STATUSES.map(s => `<option${filt.s === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+        <select id="sf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option>${STATUSES.map(s => `<option${filt.s === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         <button class="btn ghost" type="button" id="reload">Шинэчлэх</button>
+        <button class="btn red" type="button" id="oadd">+ Шинэ захиалга</button>
       </div>
     </div>
     <div class="card tbl" id="tbl"></div>`;
   $('q').oninput = e => { filt.q = e.target.value; ordersTable(); };
   $('sf').onchange = e => { filt.s = e.target.value; ordersTable(); };
   $('reload').onclick = loadAll;
+  $('oadd').onclick = () => openOrder();
   ordersTable();
 }
 function ordersTable(){
   const q = filt.q.trim().toLowerCase();
-  const list = orders.filter(o => (!filt.s || (o.status || STATUSES[0]) === filt.s) && (!q || [o.name, o.tel, o.email, o.addr, o.id].join(' ').toLowerCase().includes(q)));
+  const list = orders.filter(o => (!filt.s || (o.status || STATUSES[0]) === filt.s) && (!q || [o.name, o.tel, o.email, o.addr, o.id, o.trk, o.note].join(' ').toLowerCase().includes(q)));
   $('tbl').innerHTML = list.length ? `<table><thead><tr><th>Дугаар / огноо</th><th>Харилцагч</th><th>Бараа</th><th>Төлбөр</th><th style="text-align:right">Дүн</th><th>Төлөв</th><th></th></tr></thead><tbody>${list.map(o => {
     const s = o.status || STATUSES[0];
     return `<tr>
-      <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div></td>
+      <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div>${o.trk ? `<div class="small">Ачаа: ${esc(o.trk)}</div>` : ''}${o.note ? `<div class="small" title="${esc(o.note)}">Тэмдэглэлтэй</div>` : ''}</td>
       <td><strong>${esc(o.name)}</strong><div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
       <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => (/^https:\/\//i.test(i.link || '') ? `<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a>` : esc(i.t)) + ' ×' + esc(i.qty)).join('<br>')}</div></td>
       <td>${esc(o.pay)}</td>
       <td class="num">${fmt(o.total)}</td>
-      <td><select class="st" data-id="${o.id}" data-s="${esc(s)}" aria-label="Төлөв">${STATUSES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></td>
-      <td class="acts"><button class="btn danger sm" type="button" data-delo="${o.id}">Устгах</button></td>
+      <td><select class="st" data-id="${o.id}" data-s="${esc(s)}" aria-label="Төлөв">${STATUSES.map(x => `<option${x === s ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
+      <td class="acts"><button class="btn ghost sm" type="button" data-edito="${o.id}">Засах</button><button class="btn danger sm" type="button" data-delo="${o.id}">Устгах</button></td>
     </tr>`; }).join('')}</tbody></table>` : '<div class="empty">Захиалга олдсонгүй.</div>';
   $('tbl').querySelectorAll('select.st').forEach(sel => sel.onchange = async () => {
     const id = sel.dataset.id, v = sel.value;
-    try { await fb.updateDoc(fb.doc(fb.db, 'orders', id), {status: v, updatedAt: fb.serverTimestamp()}); orders.find(o => o.id === id).status = v; sel.dataset.s = v; toast('Төлөв шинэчлэгдлээ'); }
+    const o = orders.find(x => x.id === id);
+    const hist = [...(o.hist || []), {s:v, at:Date.now()}];
+    try { await fb.updateDoc(fb.doc(fb.db, 'orders', id), {status: v, hist, updatedAt: fb.serverTimestamp()}); o.status = v; o.hist = hist; sel.dataset.s = v; toast('Төлөв шинэчлэгдлээ'); }
     catch(e){ toast('Хадгалж чадсангүй: ' + errText(e)); sel.value = sel.dataset.s; }
   });
+  $('tbl').querySelectorAll('[data-edito]').forEach(b => b.onclick = () => openOrder(orders.find(o => o.id === b.dataset.edito)));
   $('tbl').querySelectorAll('[data-delo]').forEach(b => b.onclick = async () => {
     const id = b.dataset.delo;
     if (!confirm(`#${id.slice(0, 6).toUpperCase()} захиалгыг бүрмөсөн устгах уу?`)) return;
     try { await fb.deleteDoc(fb.doc(fb.db, 'orders', id)); orders = orders.filter(o => o.id !== id); toast('Захиалга устгагдлаа'); shell(); }
     catch(e){ toast('Устгаж чадсангүй: ' + errText(e)); }
+  });
+}
+
+/* ---------- Захиалга засах ---------- */
+let eOrder = null, oItems = [];
+function openOrder(o){
+  eOrder = o || null;
+  $('odTitle').textContent = o ? `#${o.id.slice(0, 6).toUpperCase()} захиалга засах` : 'Шинэ захиалга';
+  const pays = [...new Set([...PAYS, o?.pay].filter(Boolean))];
+  $('o_pay').innerHTML = pays.map(p => `<option${p === (o?.pay || PAYS[0]) ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  const sts = [...new Set([...STATUSES, o?.status].filter(Boolean))];
+  $('o_status').innerHTML = sts.map(s => `<option${s === (o?.status || STATUSES[0]) ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  $('o_name').value = o?.name || ''; $('o_tel').value = o?.tel || ''; $('o_email').value = o?.email || '';
+  $('o_addr').value = o?.addr || ''; $('o_trk').value = o?.trk || ''; $('o_note').value = o?.note || '';
+  $('o_del').value = o ? (+o.del || 0) : settings.local;
+  oItems = (o?.items || []).map(i => ({t:i.t || '', qty:+i.qty || 1, price:+i.price || 0, link:i.link || ''}));
+  if (!oItems.length) oItems.push({t:'', qty:1, price:0, link:''});
+  $('o_err').textContent = '';
+  drawItems();
+  $('odlg').showModal();
+}
+function drawItems(){
+  $('oitems').innerHTML = oItems.map((i, n) => `<div class="irow">
+    <input data-i="${n}" data-k="t" value="${esc(i.t)}" placeholder="Барааны нэр" maxlength="200" aria-label="Барааны нэр ${n + 1}" required>
+    <input data-i="${n}" data-k="qty" type="number" min="1" step="1" value="${esc(i.qty)}" aria-label="Тоо ${n + 1}">
+    <input data-i="${n}" data-k="price" type="number" min="0" step="any" value="${esc(i.price)}" aria-label="Нэгжийн үнэ ${n + 1}">
+    <input data-i="${n}" data-k="link" type="url" value="${esc(i.link)}" placeholder="https://…" aria-label="Линк ${n + 1}">
+    <button class="btn danger sm" type="button" data-irm="${n}" aria-label="Бараа ${n + 1}-ийг хасах">×</button></div>`).join('');
+  $('oitems').querySelectorAll('[data-i]').forEach(el => el.oninput = () => {
+    const it = oItems[el.dataset.i], k = el.dataset.k;
+    it[k] = k === 'qty' || k === 'price' ? Math.max(0, +el.value || 0) : el.value;
+    orderSum();
+  });
+  $('oitems').querySelectorAll('[data-irm]').forEach(b => b.onclick = () => { oItems.splice(+b.dataset.irm, 1); drawItems(); });
+  orderSum();
+}
+function orderCalc(){
+  const items = oItems.filter(i => i.t.trim()).map(i => ({t:i.t.trim(), qty:Math.max(1, Math.round(+i.qty) || 1), price:Math.round(+i.price || 0), ...(i.link.trim() ? {link:i.link.trim()} : {})}));
+  const sub = items.reduce((s, i) => s + i.price * i.qty, 0), qty = items.reduce((s, i) => s + i.qty, 0);
+  const del = Math.max(0, Math.round(+$('o_del').value || 0));
+  return {items, sub, qty, del, total: sub + del};
+}
+function orderSum(){
+  const c = orderCalc();
+  $('o_sum').innerHTML = `${c.qty} бараа · бараа ${fmt(c.sub)} + хүргэлт ${fmt(c.del)} = <strong>${fmt(c.total)}</strong>`;
+}
+$('o_del').addEventListener('input', orderSum);
+$('oiAdd').onclick = () => { oItems.push({t:'', qty:1, price:0, link:''}); drawItems(); $('oitems').querySelector(`[data-i="${oItems.length - 1}"]`).focus(); };
+$('odClose').onclick = $('odCancel').onclick = () => $('odlg').close();
+$('oform').onsubmit = async e => {
+  e.preventDefault(); $('o_err').textContent = '';
+  const c = orderCalc();
+  if (!c.items.length){ $('o_err').textContent = 'Дор хаяж нэг бараа оруулна уу.'; return; }
+  const bad = c.items.find(i => i.link && !/^https:\/\//i.test(i.link));
+  if (bad){ $('o_err').textContent = `"${bad.t}" барааны линк https:// -ээр эхлэх ёстой.`; return; }
+  const status = $('o_status').value;
+  const data = {name:$('o_name').value.trim(), tel:$('o_tel').value.trim(), email:$('o_email').value.trim(), addr:$('o_addr').value.trim(),
+    pay:$('o_pay').value, status, trk:$('o_trk').value.trim(), note:$('o_note').value.trim(), ...c, updatedAt:fb.serverTimestamp()};
+  try {
+    if (eOrder){
+      if (status !== eOrder.status) data.hist = [...(eOrder.hist || []), {s:status, at:Date.now()}];
+      await fb.updateDoc(fb.doc(fb.db, 'orders', eOrder.id), data);
+      Object.assign(eOrder, data);
+    } else {
+      Object.assign(data, {uid:'', source:'admin', createdBy:myEmail(), hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
+      const ref = await fb.addDoc(fb.collection(fb.db, 'orders'), data);
+      orders.unshift({...data, id:ref.id, createdAt:{seconds:Math.floor(Date.now() / 1000)}});
+    }
+    $('odlg').close(); toast('Захиалга хадгалагдлаа'); shell();
+  } catch(err){ $('o_err').textContent = 'Хадгалж чадсангүй: ' + errText(err); }
+};
+
+/* ---------- Админууд ---------- */
+async function loadAdmins(){
+  adminsErr = '';
+  try {
+    const snap = await fb.getDocs(fb.collection(fb.db, 'admins'));
+    admins = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => a.id.localeCompare(b.id));
+    const me = admins.find(a => a.id === myEmail());
+    // Жагсаалтад байхгүй ч нэвтэрч чадсан бол Rules дотор бичигдсэн эзэн
+    amOwner = !me || me.role === 'owner';
+  } catch(e){
+    admins = []; amOwner = false;
+    adminsErr = e.code === 'permission-denied' ? 'rules' : errText(e);
+  }
+}
+function adminsPane(){
+  if (adminsErr){
+    $('pane').innerHTML = `<div class="card center"><h2>Админы жагсаалт уншигдсангүй</h2>${adminsErr === 'rules'
+      ? '<p>Firestore Rules шинэчлэгдээгүй байна. Репогийн <code>firestore.rules</code> файлыг Firebase console → Firestore Database → Rules руу хуулж, <code>OWNER_EMAIL</code>-ийг өөрийн имэйлээр солиод Publish дарна уу.</p>'
+      : `<p class="err">${esc(adminsErr)}</p>`}</div>`;
+    return;
+  }
+  const role = r => r === 'owner' ? 'Эзэн' : 'Админ';
+  $('pane').innerHTML = `<div class="bar"><h2>Админууд</h2></div>
+    <p class="hint" style="margin-bottom:14px">Зөвхөн энд бүртгэгдсэн, баталгаажсан имэйлтэй хүн админ хэсэгт орж чадна. <strong>Эзэн</strong> админ нэмж хасна, <strong>Админ</strong> бусад бүх зүйлийг засна. Rules файлд бичсэн эзэн энэ жагсаалтад харагдахгүй ч үргэлж эрхтэй.</p>
+    ${amOwner ? `<form class="card form" id="aform" style="margin-bottom:16px"><div class="grid2">
+      <label>Имэйл (Google бүртгэлийнх)<input id="a_email" type="email" required maxlength="120" placeholder="name@gmail.com"></label>
+      <label>Эрх<select id="a_role"><option value="admin">Админ</option><option value="owner">Эзэн (админ нэмж хасна)</option></select></label>
+      </div><p class="err" id="a_err"></p><div class="tools" style="justify-content:flex-end"><button class="btn red" type="submit">+ Админ нэмэх</button></div></form>`
+      : '<p class="small" style="margin-bottom:16px">Та админ нэмж хасах эрхгүй. Эзэнд хандана уу.</p>'}
+    <div class="card tbl">${admins.length ? `<table><thead><tr><th>Имэйл</th><th>Эрх</th><th>Нэмсэн</th><th></th></tr></thead><tbody>${admins.map(a => `<tr>
+      <td><strong>${esc(a.id)}</strong>${a.id === myEmail() ? ' <span class="pill">Та</span>' : ''}</td>
+      <td>${amOwner ? `<select data-arole="${esc(a.id)}" aria-label="Эрх">${['admin', 'owner'].map(r => `<option value="${r}"${(a.role || 'admin') === r ? ' selected' : ''}>${role(r)}</option>`).join('')}</select>` : role(a.role)}</td>
+      <td class="small">${esc(a.addedBy || '')}${a.at ? '<br>' + new Date(a.at).toLocaleDateString('mn-MN') : ''}</td>
+      <td class="acts">${amOwner ? `<button class="btn danger sm" type="button" data-adel="${esc(a.id)}">Хасах</button>` : ''}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">Нэмэлт админ алга. Одоогоор зөвхөн Rules файлд бичсэн эзэн нэвтэрнэ.</div>'}</div>`;
+  if (!amOwner) return;
+  $('aform').onsubmit = async e => {
+    e.preventDefault(); $('a_err').textContent = '';
+    const email = $('a_email').value.trim().toLowerCase(), r = $('a_role').value;
+    if (admins.some(a => a.id === email)){ $('a_err').textContent = 'Энэ имэйл аль хэдийн жагсаалтад байна.'; return; }
+    const data = {role:r, addedBy:myEmail(), at:Date.now()};
+    try { await fb.setDoc(fb.doc(fb.db, 'admins', email), data); admins.push({id:email, ...data}); admins.sort((a, b) => a.id.localeCompare(b.id)); toast('Админ нэмэгдлээ'); shell(); }
+    catch(err){ $('a_err').textContent = 'Нэмж чадсангүй: ' + errText(err); }
+  };
+  $('pane').querySelectorAll('[data-arole]').forEach(sel => sel.onchange = async () => {
+    const a = admins.find(x => x.id === sel.dataset.arole), prev = a.role || 'admin';
+    try { await fb.updateDoc(fb.doc(fb.db, 'admins', a.id), {role:sel.value}); a.role = sel.value; toast('Эрх шинэчлэгдлээ'); }
+    catch(err){ toast('Хадгалж чадсангүй: ' + errText(err)); sel.value = prev; }
+  });
+  $('pane').querySelectorAll('[data-adel]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.adel;
+    if (!confirm(id === myEmail() ? 'Өөрийгөө хасвал (Rules-ийн эзэн биш бол) админ хэсэгт орох эрхээ алдана. Үргэлжлүүлэх үү?' : `${id} хаягийн админ эрхийг хасах уу?`)) return;
+    try { await fb.deleteDoc(fb.doc(fb.db, 'admins', id)); admins = admins.filter(a => a.id !== id); toast('Админ хасагдлаа'); if (id === myEmail()) return loadAll(); shell(); }
+    catch(err){ toast('Хасаж чадсангүй: ' + errText(err)); }
   });
 }
 
@@ -334,7 +536,7 @@ async function seedProducts(){
 }
 
 let editing = null;
-$('p_cat').innerHTML = CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+applyLists();
 function openProduct(p){
   editing = p || null;
   $('pdTitle').textContent = p ? 'Бараа засах' : 'Шинэ бараа';
@@ -364,8 +566,58 @@ $('pform').onsubmit = async e => {
 };
 
 /* ---------- Тохиргоо ---------- */
+const LISTS = {
+  facts:   {fields:[{k:'big', ph:'Том тоо', max:20}, {k:'text', ph:'Доорх бичиг', max:60}], max:4},
+  how:     {fields:[{k:'t', ph:'Гарчиг', max:60}, {k:'p', ph:'Тайлбар', ta:true, max:200}], max:6},
+  cats:    {fields:[{k:'id', ph:'Түлхүүр (tech)', max:30}, {k:'name', ph:'Нэр', max:40}], max:20},
+  statuses:{fields:[{k:'s', ph:'Алхмын нэр', max:60}], max:12},
+  info:    {fields:[{k:'big', ph:'Том тоо', max:20}, {k:'t', ph:'Гарчиг', max:80}, {k:'p', ph:'Тайлбар', ta:true, max:300}], max:6},
+  stores:  {fields:[{k:'d', ph:'Домэйн (amazon.com)', max:60}, {k:'n', ph:'Нэр', max:40}, {k:'free', ph:'Үнэгүй болох доод дүн ($)', type:'number'}, {k:'fee', ph:'Түүнээс доош үеийн хүргэлт ($)', type:'number'}], max:60}
+};
+let rows = {};
+function listSec(key, title, hint){
+  return `<div class="sec"><div class="bar" style="margin:0"><h3>${title}</h3><button class="btn ghost sm" type="button" data-ladd="${key}">+ Нэмэх</button></div>${hint ? `<p class="hint">${hint}</p>` : ''}<div class="list" id="l_${key}"></div></div>`;
+}
+function drawList(key){
+  const {fields, max} = LISTS[key], box = $('l_' + key);
+  box.innerHTML = rows[key].map((r, i) => `<div class="lrow" style="--n:${fields.length}">${fields.map(f => {
+    const a = `data-lk="${key}" data-li="${i}" data-lf="${f.k}" placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)} ${i + 1}"`;
+    return f.ta ? `<textarea ${a} maxlength="${f.max || 200}">${esc(r[f.k] ?? '')}</textarea>`
+      : `<input ${a} type="${f.type || 'text'}" value="${esc(r[f.k] ?? '')}" ${f.type === 'number' ? 'min="0" step="any"' : `maxlength="${f.max || 200}"`}>`;
+  }).join('')}<div class="tools" style="gap:6px;flex-wrap:nowrap">${i ? `<button class="btn ghost sm" type="button" data-lup="${key}" data-li="${i}" aria-label="Дээш зөөх">↑</button>` : ''}<button class="btn danger sm" type="button" data-ldel="${key}" data-li="${i}" aria-label="Хасах">×</button></div></div>`).join('') || '<p class="small">Хоосон.</p>';
+  box.querySelectorAll('[data-lf]').forEach(el => el.oninput = () => rows[key][el.dataset.li][el.dataset.lf] = el.value);
+  box.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => { rows[key].splice(+b.dataset.li, 1); drawList(key); });
+  box.querySelectorAll('[data-lup]').forEach(b => b.onclick = () => { const i = +b.dataset.li, r = rows[key]; [r[i - 1], r[i]] = [r[i], r[i - 1]]; drawList(key); });
+  const add = $('pane').querySelector(`[data-ladd="${key}"]`); if (add) add.disabled = rows[key].length >= max;
+}
+function collectLists(){
+  const tx = v => String(v ?? '').trim();
+  const out = {
+    facts: rows.facts.map(r => ({big:tx(r.big), text:tx(r.text)})).filter(r => r.big || r.text),
+    how: rows.how.map(r => ({t:tx(r.t), p:tx(r.p)})).filter(r => r.t),
+    cats: rows.cats.map(r => { const id = tx(r.id).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, ''); return {id, name:tx(r.name) || id}; }).filter(r => r.id),
+    statuses: [...new Set(rows.statuses.map(r => tx(r.s)).filter(s => s && s !== CANCEL))],
+    info: rows.info.map(r => ({big:tx(r.big), t:tx(r.t), p:tx(r.p)})).filter(r => r.big || r.t),
+    stores: rows.stores.map(r => {
+      const d = tx(r.d).toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+      const free = tx(r.free);
+      return {d, n:tx(r.n) || d, ...(free !== '' ? {free:Math.max(0, +free || 0), fee:Math.max(0, +r.fee || 0)} : {})};
+    }).filter(r => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(r.d))
+  };
+  const ids = out.cats.map(c => c.id);
+  if (!out.cats.length) return 'Дор хаяж нэг ангилал байх ёстой.';
+  if (new Set(ids).size !== ids.length) return 'Ангиллын түлхүүр давхардсан байна.';
+  if (!out.statuses.length) return 'Дор хаяж нэг захиалгын алхам байх ёстой.';
+  return out;
+}
 function settingsPane(){
   const s = settings;
+  const pick = k => (Array.isArray(s[k]) && s[k].length ? s[k] : DEFAULT_SETTINGS[k]);
+  rows = {
+    facts: pick('facts').map(x => ({...x})), how: pick('how').map(x => ({...x})), cats: pick('cats').map(x => ({...x})),
+    statuses: pick('statuses').map(x => ({s:x})), info: pick('info').map(x => ({...x})),
+    stores: pick('stores').map(x => ({d:x.d, n:x.n, free:x.free ?? '', fee:x.fee ?? ''}))
+  };
   const f = (id, label, val, type = 'number', extra = '') => `<label>${label}<input id="${id}" type="${type}" value="${esc(val)}" ${type === 'number' ? 'min="0" step="any"' : ''} ${extra}></label>`;
   $('pane').innerHTML = `<form class="card form" id="sform">
     <div class="sec"><h3>Үнэ ба карго</h3><div class="grid2">
@@ -380,6 +632,17 @@ function settingsPane(){
       ${f('s_eyebrow', 'Жижиг шошго', s.eyebrow, 'text', 'maxlength="80"')}
       ${f('s_title', 'Гарчиг (*од* доторх үгс цэнхэр өнгөөр тодорно)', s.heroTitle, 'text', 'maxlength="120"')}
       <label>Тайлбар<textarea id="s_text" maxlength="400">${esc(s.heroText)}</textarea></label>
+    </div>
+    ${listSec('facts', 'Нүүрний тоонууд', '<code>{kg}</code> бичвэл 1 кг-ийн карго, <code>{items}</code> бичвэл барааны тоо автоматаар гарна.')}
+    ${listSec('how', 'Хэрхэн ажилладаг (алхмууд)', 'Дугаарыг дарааллаар нь автоматаар тавина.')}
+    ${listSec('cats', 'Ангилал', 'Түлхүүр нь латин жижиг үсэг (жишээ нь <code>tech</code>). Түлхүүрийг солибол тэр ангиллын бараануудыг дахин сонгох хэрэгтэй. Шинэ ангилалд ерөнхий дүрс гарна.')}
+    ${listSec('statuses', 'Захиалгын явцын алхмууд', 'Захиалгын төлөв болон «Ачаагаа хянах» хэсэгт дарааллаар нь гарна. «' + CANCEL + '» төлөв үргэлж байна.')}
+    ${listSec('info', 'Мэдээллийн картууд', '<code>{kg}</code> бичвэл 1 кг-ийн карго гарна.')}
+    ${listSec('stores', 'АНУ-ын дэлгүүрүүд (линк таних)', 'Үнэгүй хүргэлтийн доод дүнг хоосон орхивол хүргэлтийг хэрэглэгч өөрөө оруулна. 0 бол үргэлж үнэгүй.')}
+    <div class="sec"><h3>Бусад текст</h3>
+      <label>Линкээр захиалах хэсгийн тайлбар<textarea id="s_calcLead" maxlength="300">${esc(s.calcLead)}</textarea></label>
+      ${f('s_shopNote', 'Барааны жагсаалтын доорх тэмдэглэл', s.shopNote, 'text', 'maxlength="200"')}
+      ${f('s_footer', 'Хөл хэсгийн тайлбар', s.footerText, 'text', 'maxlength="200"')}
     </div>
     <div class="sec"><h3>Холбоо барих</h3><div class="grid2">
       ${f('s_phone', 'Утас', s.phone, 'text', 'maxlength="60"')}
@@ -396,17 +659,30 @@ function settingsPane(){
     $('faqs').querySelectorAll('[data-fdel]').forEach(el => el.onclick = () => { faq.splice(+el.dataset.fdel, 1); drawFaq(); });
   };
   drawFaq();
+  Object.keys(LISTS).forEach(drawList);
+  $('pane').querySelectorAll('[data-ladd]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ladd;
+    rows[k].push(Object.fromEntries(LISTS[k].fields.map(f => [f.k, ''])));
+    drawList(k);
+    $('l_' + k).querySelector(`[data-li="${rows[k].length - 1}"]`)?.focus();
+  });
   $('faqAdd').onclick = () => { faq.push({q:'', a:''}); drawFaq(); $('faqs').querySelector(`[data-fq="${faq.length - 1}"]`).focus(); };
   $('sReset').onclick = settingsPane;
   $('sform').onsubmit = async e => {
     e.preventDefault();
     const n = id => Math.max(0, +$(id).value || 0);
+    const L = collectLists();
+    if (typeof L === 'string'){ toast(L); return; }
     const data = {rate:n('s_rate'), kg:n('s_kg'), feePct:n('s_fee'), dutyFree:n('s_duty'), local:n('s_local'), freeOver:n('s_free'),
       eyebrow:$('s_eyebrow').value.trim(), heroTitle:$('s_title').value.trim(), heroText:$('s_text').value.trim(),
       phone:$('s_phone').value.trim(), hours:$('s_hours').value.trim(),
+      calcLead:$('s_calcLead').value.trim(), shopNote:$('s_shopNote').value.trim(), footerText:$('s_footer').value.trim(),
+      ...L,
       faq:faq.map(x => ({q:x.q.trim(), a:x.a.trim()})).filter(x => x.q), updatedAt:fb.serverTimestamp()};
     if (!data.rate){ toast('Ханш 0 байж болохгүй'); return; }
-    try { await fb.setDoc(fb.doc(fb.db, 'config', 'site'), data); settings = {...settings, ...data}; toast('Тохиргоо хадгалагдлаа. Сайт дээр шууд харагдана.'); }
+    const gone = products.filter(p => !L.cats.some(c => c.id === p.cat));
+    if (gone.length && !confirm(`${gone.length} бараа устсан эсвэл түлхүүр нь солигдсон ангилалд байна. Тэдгээр нь «Бүгд» дотор харагдсаар байна. Хадгалах уу?`)) return;
+    try { await fb.setDoc(fb.doc(fb.db, 'config', 'site'), data); settings = {...settings, ...data}; applyLists(); toast('Тохиргоо хадгалагдлаа. Сайт дээр шууд харагдана.'); }
     catch(err){ toast('Хадгалж чадсангүй: ' + errText(err)); }
   };
 }

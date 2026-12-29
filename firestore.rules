@@ -1,0 +1,46 @@
+rules_version = '2';
+// EasyBox — Firestore хамгаалалтын дүрэм.
+// Firebase console → Firestore Database → Rules таб руу бүтнээр нь хуулж, Publish дарна.
+// OWNER_EMAIL-ийг өөрийн (эзний) Google имэйлээр, жижиг үсгээр солино.
+// Эзэн бусад админыг админ хуудасны «Админууд» табаас нэмж, хасна.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    // Имэйл баталгаажсан байх ёстой (Google-ээр нэвтэрсэн бол үргэлж баталгаажсан).
+    function myEmail() {
+      return signedIn() && request.auth.token.email != null && request.auth.token.email_verified == true
+        ? request.auth.token.email.lower() : '';
+    }
+    function adminDoc() { return /databases/$(database)/documents/admins/$(myEmail()); }
+    function isOwner() {
+      return myEmail() in ['OWNER_EMAIL']
+        || (myEmail() != '' && exists(adminDoc()) && get(adminDoc()).data.role == 'owner');
+    }
+    function isAdmin() { return isOwner() || (myEmail() != '' && exists(adminDoc())); }
+
+    // Сайтын тохиргоо, бараа: хүн бүр уншина, зөвхөн админ засна.
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Захиалга: хэрэглэгч өөрийнхөө нэр дээр үүсгэж, өөрийнхөө захиалгыг уншина.
+    // Админ бүгдийг уншиж, үүсгэж, засаж, устгана.
+    match /orders/{id} {
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // Админы жагсаалт: админ уншина, зөвхөн эзэн нэмж хасна.
+    match /admins/{email} {
+      allow read: if isAdmin();
+      allow write: if isOwner();
+    }
+  }
+}

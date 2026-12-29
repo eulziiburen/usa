@@ -303,10 +303,10 @@ form.co{display:grid;gap:10px;margin-top:6px}
         <a class="btn red" href="#shop">Бараа үзэх</a>
         <a class="btn out" href="#calc">Линкээр захиалах</a>
       </div>
-      <div class="facts">
+      <div class="facts" id="factsList">
         <div><strong>7–14</strong><span>хоногт хүргэнэ</span></div>
-        <div><strong id="kgFact">0₮</strong><span>1 кг-ийн карго</span></div>
-        <div><strong id="nItems">0</strong><span>бэлэн бараа</span></div>
+        <div><strong data-v="kg">0₮</strong><span>1 кг-ийн карго</span></div>
+        <div><strong data-v="items">0</strong><span>бэлэн бараа</span></div>
       </div>
     </div>
     <div class="art" aria-hidden="true">
@@ -346,7 +346,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
   </div>
 </section>
 
-<section class="band how" aria-label="Хэрхэн ажилладаг">
+<section class="band how" aria-label="Хэрхэн ажилладаг" id="howBand">
   <div class="wrap">
     <div class="hcard"><span>1</span><div><h3>Сонгох</h3><p>Бэлэн барааг сагслах эсвэл АНУ-ын дэлгүүрийн линкээ оруулна.</p></div></div>
     <div class="hcard"><span>2</span><div><h3>Бид худалдаж авна</h3><p>Төгрөгөөр төлөөд, бид АНУ-д захиалж агуулахдаа хүлээн авна.</p></div></div>
@@ -369,7 +369,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
     </div>
     <div class="chips" id="cats" role="group" aria-label="Ангилал"></div>
     <div class="grid" id="grid"></div>
-    <p class="small foot-note">Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.</p>
+    <p class="small foot-note" id="shopNote">Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.</p>
   </div>
 </section>
 
@@ -378,7 +378,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
     <div>
       <span class="kick">Тооцоолуур</span>
       <h2>Линкээр захиалах</h2>
-      <p class="lead">АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.</p>
+      <p class="lead" id="calcLead">АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.</p>
       <form class="calc" id="calcForm">
         <label class="full">Барааны линк<input id="cLink" type="url" placeholder="https://www.amazon.com/..." inputmode="url" autocomplete="off"></label>
         <div class="full linfo" id="linfo" aria-live="polite"></div>
@@ -406,9 +406,9 @@ form.co{display:grid;gap:10px;margin-top:6px}
   </div>
 </section>
 
-<section class="band info">
+<section class="band info" id="infoBand">
   <div class="wrap">
-    <div class="icard"><big id="kgBig">0₮</big><h3>1 кг-ийн агаарын карго</h3><p>Жинг 0.1 кг-аар бодно. Том оврын барааг эзэлхүүнээр нь тооцно.</p></div>
+    <div class="icard"><big data-v="kg">0₮</big><h3>1 кг-ийн агаарын карго</h3><p>Жинг 0.1 кг-аар бодно. Том оврын барааг эзэлхүүнээр нь тооцно.</p></div>
     <div class="icard"><big>0%</big><h3>$200 хүртэл гаалийн татвар</h3><p>Хувь хүний илгээмж $200-оос давбал гаалийн татвар, НӨАТ нэмэгдэнэ. Тооцоолуур үүнийг тусгадаг.</p></div>
     <div class="icard"><big>100%</big><h3>Даатгалтай</h3><p>Зам дээр гэмтсэн, алга болсон барааны төлбөрийг бүтнээр нь буцаана.</p></div>
   </div>
@@ -429,7 +429,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
 
 <footer class="band">
   <div class="wrap">
-    <div><a class="logo" href="#top" aria-label="EasyBox нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Easy</b>Box</span></span></a><p>Америкаас захиалга, карго, хүргэлт.</p></div>
+    <div><a class="logo" href="#top" aria-label="EasyBox нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Easy</b>Box</span></span></a><p id="footerText">Америкаас захиалга, карго, хүргэлт.</p></div>
     <div><h4>Цэс</h4><a href="#shop">Дэлгүүр</a><a href="#calc">Линкээр захиалах</a><a href="#track">Ачаа хянах</a><a href="#faq">Асуулт</a><a href="admin.html">Админ</a></div>
     <div><h4>Холбоо барих</h4><p id="sPhone">Утас: 555-0123 (жишээ)</p><p id="sHours">Даваа–Бямба 10:00–19:00</p></div>
     <div class="copy">© 2026 EasyBox</div>
@@ -470,7 +470,7 @@ const ICON = {
 const TINT = {tech:'#5aa0e6', shoes:'#e0405a', wear:'#2f5f9e', vita:'#e8962e', beauty:'#ee8fa8', kids:'#c9965a', bag:'#9a6a3c'};
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
-const CATS = [
+let CATS = [
   {id:'all', name:'Бүгд'},
   {id:'tech', name:'Электрон'},
   {id:'shoes', name:'Гутал'},
@@ -499,7 +499,7 @@ let P = [
   {id:'g1', cat:'kids', t:'Зөөлөн баавгай тоглоом', d:'40 см, угааж болно', usd:29, kg:.6, pop:82},
   {id:'g2', cat:'kids', t:'Хүүхдийн LEGO маягийн барилгын иж бүрдэл', d:'500 хэсэг, 6+ нас', usd:49, kg:1, pop:79}
 ];
-const STEPS = [
+let STEPS = [
   ['Захиалга авсан', '12/10'],
   ['АНУ-д худалдаж авсан', '12/11'],
   ['АНУ-ын агуулахад ирсэн', '12/14'],
@@ -524,14 +524,14 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add(
 function bump(){ const c = $('count'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
 
 function renderCats(){
-  $('cats').innerHTML = CATS.map(c => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="${st.cat === c.id}">${c.name}</button>`).join('');
+  $('cats').innerHTML = CATS.map(c => `<button class="chip" type="button" data-cat="${esc(c.id)}" aria-pressed="${st.cat === c.id}">${esc(c.name)}</button>`).join('');
 }
 
 function renderGrid(){
   const q = st.q.trim().toLowerCase();
   const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!q || (p.t + ' ' + p.d).toLowerCase().includes(q)));
   list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>a.usd-b.usd, hi:(a,b)=>b.usd-a.usd}[st.sort]);
-  $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : CATS.find(c => c.id === st.cat).name;
+  $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бэлэн бараа'}).name;
   $('grid').innerHTML = list.length ? list.map(p => {
     const inC = st.cart[p.id];
     const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : (ICON[p.cat] || ICON.link);
@@ -544,7 +544,7 @@ function renderGrid(){
 
 // ---- Линк таних ----
 // АНУ доторх хүргэлт: free = үнэгүй болох доод дүн ($), fee = түүнээс доош үед ($). Ойролцоо утга.
-const STORES = [
+let STORES = [
   {d:'amazon.com', n:'Amazon', free:35, fee:6.99},
   {d:'walmart.com', n:'Walmart', free:35, fee:6.99},
   {d:'target.com', n:'Target', free:35, fee:5.99},
@@ -687,10 +687,50 @@ function renderCart(){
     </form>` : '';
 }
 
-function renderTrack(code){
-  const now = 4;
-  $('steps').innerHTML = STEPS.map(([t, d], i) => `<li class="step ${i < now ? 'done' : i === now ? 'now' : ''}"><span class="dot">${i < now ? '✓' : ''}</span><b>${d || '&nbsp;'}</b>${t}</li>`).join('');
-  $('tNote').textContent = `${code || 'US-24817'}: жишээ захиалгын явц.`;
+// o байхгүй бол жишээ явц; o байвал жинхэнэ захиалга (админ хэсгээс төлөв нь шинэчлэгдэнэ)
+function renderTrack(code, o, note){
+  let steps = STEPS, now = Math.max(0, STEPS.length - 2), msg = note || `${code || 'US-24817'}: жишээ захиалгын явц.`;
+  if (o){
+    const when = {};
+    (o.hist || []).forEach(h => { if (h && h.s) when[h.s] = h.at; });
+    const names = STEPS.map(s => s[0]);
+    const d = t => t ? new Date(t).toLocaleDateString('mn-MN', {month:'2-digit', day:'2-digit'}) : '';
+    steps = names.map(n => [n, d(when[n])]);
+    const i = names.indexOf(o.status);
+    now = o.status === 'Цуцалсан' ? -1 : i < 0 ? 0 : i === names.length - 1 ? names.length : i;
+    msg = `#${o.code}${o.trk ? ' · Ачааны дугаар ' + o.trk : ''} · ${o.status === 'Цуцалсан' ? 'Захиалга цуцлагдсан.' : 'Одоогийн төлөв: ' + (o.status || names[0])}`;
+  }
+  $('steps').innerHTML = steps.map(([t, d], i) => `<li class="step ${i < now ? 'done' : i === now ? 'now' : ''}"><span class="dot">${i < now ? '✓' : ''}</span><b>${esc(d) || '&nbsp;'}</b>${esc(t)}</li>`).join('');
+  $('tNote').textContent = msg;
+}
+document.addEventListener('eb:trackres', e => {
+  const r = e.detail || {}, code = $('tCode').value.trim();
+  if (r.order) renderTrack(code, r.order);
+  else renderTrack(code, null, r.err === 'login' ? 'Өөрийн захиалгыг хянахын тулд нэвтэрнэ үү. Доор жишээ явц харагдаж байна.'
+    : r.err === 'notfound' ? `"${code}" дугаартай захиалга таны бүртгэлд олдсонгүй. Доор жишээ явц харагдаж байна.` : 'Шалгаж чадсангүй. Дахин оролдоно уу.');
+});
+function track(){
+  const code = $('tCode').value.trim();
+  if (window.EB_LIVE && code) document.dispatchEvent(new CustomEvent('eb:track', {detail:{code}}));
+  else renderTrack(code);
+}
+function fillNums(){
+  document.querySelectorAll('[data-v]').forEach(el => el.textContent = el.dataset.v === 'kg' ? fmt(KG) : P.length);
+}
+// {kg} → карго, {items} → барааны тоо
+const big = v => v === '{kg}' ? '<span data-v="kg"></span>' : v === '{items}' ? '<span data-v="items"></span>' : esc(v);
+function applySite(s){
+  const arr = k => Array.isArray(s[k]) && s[k].length ? s[k] : null;
+  if (arr('cats')) CATS = [{id:'all', name:'Бүгд'}, ...s.cats.filter(c => c && c.id && c.id !== 'all').map(c => ({id:String(c.id), name:String(c.name || c.id)}))];
+  if (!CATS.some(c => c.id === st.cat)) st.cat = 'all';
+  if (arr('statuses')) STEPS = s.statuses.filter(Boolean).map(x => [String(x), '']);
+  if (arr('stores')) STORES = s.stores.filter(x => x && x.d).map(x => ({d:String(x.d).toLowerCase(), n:String(x.n || x.d), ...(typeof x.free === 'number' ? {free:x.free, fee:+x.fee || 0} : {})}));
+  if (arr('facts')) $('factsList').innerHTML = s.facts.map(f => `<div><strong>${big(f.big || '')}</strong><span>${esc(f.text || '')}</span></div>`).join('');
+  if (arr('how')) $('howBand').querySelector('.wrap').innerHTML = s.how.map((h, i) => `<div class="hcard"><span>${i + 1}</span><div><h3>${esc(h.t || '')}</h3><p>${esc(h.p || '')}</p></div></div>`).join('');
+  if (arr('info')) $('infoBand').querySelector('.wrap').innerHTML = s.info.map(c => `<div class="icard"><big>${big(c.big || '')}</big><h3>${esc(c.t || '')}</h3><p>${esc(c.p || '')}</p></div>`).join('');
+  if (s.calcLead) $('calcLead').textContent = s.calcLead;
+  if (s.shopNote) $('shopNote').textContent = s.shopNote;
+  if (s.footerText) $('footerText').textContent = s.footerText;
 }
 
 function add(id, n = 1){ st.cart[id] = (st.cart[id] || 0) + n; if (st.cart[id] <= 0){ delete st.cart[id]; delete st.custom[id]; } save(); renderGrid(); renderCart(); bump(); snap(); }
@@ -709,7 +749,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.rm){ delete st.cart[b.dataset.rm]; delete st.custom[b.dataset.rm]; save(); renderGrid(); renderCart(); snap(); }
   else if (b.id === 'openCart') setOpen(true);
   else if (b.id === 'closeCart') setOpen(false);
-  else if (b.id === 'tBtn') renderTrack($('tCode').value.trim());
+  else if (b.id === 'tBtn') track();
 });
 $('shade').addEventListener('click', () => setOpen(false));
 // Админ хэсгээс засагдсан өгөгдлийг (Firestore) хэрэглэх
@@ -725,12 +765,13 @@ document.addEventListener('eb:data', e => {
     if (s.phone) $('sPhone').textContent = 'Утас: ' + s.phone;
     if (s.hours) $('sHours').textContent = s.hours;
     if (Array.isArray(s.faq) && s.faq.length) $('faqList').innerHTML = s.faq.filter(f => f && f.q).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a || '')}</p></details>`).join('');
+    applySite(s);
   }
   if (Array.isArray(products) && products.length){
     P = products.filter(p => p.active !== false && p.t).map(p => ({...p, usd:+p.usd || 0, old:+p.old || 0, kg:+p.kg || 0, pop:+p.pop || 0}));
   }
-  $('nItems').textContent = P.length; $('kgFact').textContent = fmt(KG); $('kgBig').textContent = fmt(KG);
-  renderGrid(); renderCalc(); renderCart();
+  fillNums();
+  renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack($('tCode').value.trim());
 });
 document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name && !st.form.fName){ st.form.fName = u.name; renderCart(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
@@ -765,7 +806,7 @@ $('dfoot').addEventListener('submit', e => {
   e.preventDefault();
   const T = totals();
   const items = T.ids.map(id => { const p = prod(id); return {t:p.t, qty:st.cart[id], price:p.mnt || cost(p.usd, p.kg), ...(p.link ? {link:p.link} : {})}; });
-  document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty,
+  document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty, status:STEPS[0][0],
     name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:$('fPay').value}}));
   $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Нэвтэрсэн бол захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдана.</p></div>`;
   $('dfoot').innerHTML = '<button class="btn" type="button" id="closeCart">Дэлгүүр рүү буцах</button>';
@@ -778,7 +819,7 @@ function start(d){
   $('q').value = st.q; $('sort').value = st.sort;
   Object.entries(st.calc || {}).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
   L.info = parseLink($('cLink').value); if (L.info.ok) L.key = L.info.key; renderLinfo(L.info);
-  $('nItems').textContent = P.length; $('kgFact').textContent = fmt(KG); $('kgBig').textContent = fmt(KG);
+  fillNums();
   renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack();
   if (st.open) document.body.classList.add('open');
   snap();
@@ -911,7 +952,7 @@ async function loadOrders(){
     const snap = await fb.getDocs(q);
     const list = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     box.innerHTML = list.length ? list.map(o => `<div class="order"><strong><span>#${esc(o.id.slice(0, 6).toUpperCase())}</span><span>${fmt(o.total || 0)}</span></strong>
-      <span class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('mn-MN') : ''} · ${o.qty || 0} бараа · ${esc(o.status || 'Захиалга авсан')}</span>
+      <span class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('mn-MN') : ''} · ${o.qty || 0} бараа · ${esc(o.status || 'Захиалга авсан')}${o.trk ? ' · Ачаа: ' + esc(o.trk) : ''}</span>
       <span class="small">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join(', ')}</span></div>`).join('')
       : '<p class="small">Одоогоор захиалга алга.</p>';
   } catch(err){ box.innerHTML = `<p class="aerr">Захиалга ачаалж чадсангүй (${esc(err.code || err.message)}).</p>`; }
@@ -924,9 +965,24 @@ function announce(){
 document.addEventListener('eb:order', async e => {
   if (!fb || !user) return;
   try {
-    await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status:'Захиалга авсан', createdAt:fb.serverTimestamp()});
+    const status = e.detail.status || 'Захиалга авсан';
+    await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status, hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
     toast('Захиалга таны бүртгэлд хадгалагдлаа');
   } catch(err){ toast('Захиалга хадгалж чадсангүй'); console.error(err); }
+});
+
+// Ачаа хянах: нэвтэрсэн хэрэглэгчийн өөрийн захиалгаас дугаараар (эсвэл ачааны дугаараар) хайна
+document.addEventListener('eb:track', async e => {
+  const send = d => document.dispatchEvent(new CustomEvent('eb:trackres', {detail:d}));
+  if (!user) return send({err:'login'});
+  const code = String(e.detail?.code || '').replace(/^#/, '').trim().toUpperCase();
+  try {
+    const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'orders'), fb.where('uid', '==', user.uid)));
+    const d = snap.docs.find(x => x.id.slice(0, 6).toUpperCase() === code || String(x.data().trk || '').toUpperCase() === code);
+    if (!d) return send({err:'notfound'});
+    const o = d.data();
+    send({order:{code:d.id.slice(0, 6).toUpperCase(), status:o.status || '', trk:o.trk || '', hist:Array.isArray(o.hist) ? o.hist : []}});
+  } catch(err){ console.error(err); send({err:'error'}); }
 });
 
 async function init(){
@@ -936,6 +992,7 @@ async function init(){
     const a = app.initializeApp(firebaseConfig);
     fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
     fb.auth.languageCode = 'mn';
+    window.EB_LIVE = true;
     auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); });
     loadData();
   } catch(err){ console.error('Firebase ачаалж чадсангүй', err); }
