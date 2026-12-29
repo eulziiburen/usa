@@ -359,7 +359,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
     <div class="bar">
       <div><span class="kick">Дэлгүүр</span><h2 id="shopTitle">Бэлэн бараа</h2></div>
       <div class="tools">
-        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Хайх: пүүз, витамин..." aria-label="Хайх"></label>
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Хайх: бараа эсвэл ангилал (гутал, витамин...)" aria-label="Хайх"></label>
         <select id="sort" aria-label="Эрэмбэлэх">
           <option value="pop">Эрэлттэй нь эхэнд</option>
           <option value="lo">Үнэ: багаас их</option>
@@ -528,8 +528,10 @@ function renderCats(){
 }
 
 function renderGrid(){
-  const q = st.q.trim().toLowerCase();
-  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!q || (p.t + ' ' + p.d).toLowerCase().includes(q)));
+  // Хайлт: барааны нэр, тайлбар, ангиллын нэрээр; хэд хэдэн үг бол бүгд таарах ёстой
+  const words = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
+  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat)].join(' ').toLowerCase())));
   list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>a.usd-b.usd, hi:(a,b)=>b.usd-a.usd}[st.sort]);
   $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бэлэн бараа'}).name;
   $('grid').innerHTML = list.length ? list.map(p => {

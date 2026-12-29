@@ -246,7 +246,7 @@ const G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M
 const errText = e => e?.code === 'permission-denied' ? 'Эрх алга (Firestore Rules-ээ шалгана уу)' : (e?.code || e?.message || String(e));
 
 let fb = null, user = null, tab = 'orders';
-let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '';
+let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '', pcat = '';
 let admins = [], adminsErr = '', amOwner = false;
 const myEmail = () => (user?.email || '').toLowerCase();
 function applyLists(){
@@ -514,14 +514,17 @@ function productsPane(){
     $('seed').onclick = seedProducts; $('padd0').onclick = () => openProduct();
     return;
   }
-  $('pane').innerHTML = `<div class="bar"><h2>Бараа</h2><div class="tools"><input id="pq" type="search" placeholder="Бараа хайх…" aria-label="Бараа хайх" value="${esc(pq)}"><button class="btn red" type="button" id="padd">+ Бараа нэмэх</button></div></div><div class="card tbl" id="ptbl"></div>`;
+  $('pane').innerHTML = `<div class="bar"><h2>Бараа</h2><div class="tools"><input id="pq" type="search" placeholder="Бараа эсвэл ангилал хайх…" aria-label="Бараа хайх" value="${esc(pq)}"><select id="pcf" aria-label="Ангиллаар шүүх"><option value="">Бүх ангилал</option>${CATS.map(([k, n]) => `<option value="${esc(k)}"${pcat === k ? ' selected' : ''}>${esc(n)} (${products.filter(p => p.cat === k).length})</option>`).join('')}${products.some(p => !CATNAME[p.cat]) ? `<option value="?"${pcat === '?' ? ' selected' : ''}>Ангилалгүй (${products.filter(p => !CATNAME[p.cat]).length})</option>` : ''}</select><button class="btn red" type="button" id="padd">+ Бараа нэмэх</button></div></div><div class="card tbl" id="ptbl"></div>`;
   $('pq').oninput = e => { pq = e.target.value; productsTable(); };
+  $('pcf').onchange = e => { pcat = e.target.value; productsTable(); };
   $('padd').onclick = () => openProduct();
   productsTable();
 }
 function productsTable(){
-  const q = pq.trim().toLowerCase();
-  const list = products.filter(p => !q || [p.t, p.d, CATNAME[p.cat]].join(' ').toLowerCase().includes(q)).sort((a, b) => (+b.pop || 0) - (+a.pop || 0));
+  const words = pq.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = products.filter(p => (!pcat || (pcat === '?' ? !CATNAME[p.cat] : p.cat === pcat))
+    && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, CATNAME[p.cat], p.cat].join(' ').toLowerCase())))
+    .sort((a, b) => (+b.pop || 0) - (+a.pop || 0));
   $('ptbl').innerHTML = list.length ? `<table><thead><tr><th></th><th>Бараа</th><th>Ангилал</th><th style="text-align:right">Үнэ ($)</th><th style="text-align:right">Жин</th><th style="text-align:right">Сайтын үнэ</th><th>Төлөв</th><th></th></tr></thead><tbody>${list.map(p => `<tr>
       <td>${/^https?:\/\//i.test(p.img || '') ? `<img class="thumb" src="${esc(p.img)}" alt="">` : `<span class="thumb">${esc((CATNAME[p.cat] || '?').slice(0, 3))}</span>`}</td>
       <td><strong>${esc(p.t)}</strong><div class="small">${esc(p.d)}</div></td>
