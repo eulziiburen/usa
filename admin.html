@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SoftStore — Админ</title>
+<title>EasyBox — Админ</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="./" aria-label="SoftStore нүүр"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><b>SoftStore</b></a>
+    <a class="logo" href="./" aria-label="EasyBox нүүр"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><b>EasyBox</b></a>
     <span class="tag">Админ</span>
     <span class="sp"></span>
     <div class="me" id="me"></div>
@@ -269,7 +269,7 @@ function ordersTable(){
     return `<tr>
       <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div></td>
       <td><strong>${esc(o.name)}</strong><div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
-      <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join('<br>')}</div></td>
+      <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => (/^https:\/\//i.test(i.link || '') ? `<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a>` : esc(i.t)) + ' ×' + esc(i.qty)).join('<br>')}</div></td>
       <td>${esc(o.pay)}</td>
       <td class="num">${fmt(o.total)}</td>
       <td><select class="st" data-id="${o.id}" data-s="${esc(s)}" aria-label="Төлөв">${STATUSES.map(x => `<option${x === s ? ' selected' : ''}>${x}</option>`).join('')}</select></td>

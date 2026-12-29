@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SoftStore</title>
+<title>EasyBox</title>
 <meta name="claude:search" content="АНУ-аас бараа захиалж Монголд хүргэдэг онлайн дэлгүүр. Электрон бараа, хувцас, гутал, витамин, гоо сайхан, хүүхдийн барааг ангиллаар үзэж сагсална; дурын линкээр захиалах үнийн тооцоолуур, ачааны хяналттай. Цагаан дэвсгэр, хар хөх, улаан өнгөтэй, ачааны онгоцны зурагтай карго дэлгүүр.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -174,6 +174,13 @@ input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0
 .calc{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:24px}
 .calc label,form.co label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--grey)}
 .calc .full{grid-column:1/-1}
+.linfo:empty{display:none}
+.linfo{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--soft);font-size:14px;margin-top:-4px}
+.linfo b{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.linfo .tag{flex:none;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
+.linfo.warn{background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.linfo.warn .tag{background:var(--red)}
+.calc input.need{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
 .res{background:var(--soft);border-radius:20px;padding:24px;position:sticky;top:96px}
 .res h3{margin-bottom:12px}
 .res .row{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
@@ -271,7 +278,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="SoftStore нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Soft</b>Store</span></span></a>
+    <a class="logo" href="#top" aria-label="EasyBox нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Easy</b>Box</span></span></a>
     <nav aria-label="Үндсэн цэс">
       <a href="#shop">Дэлгүүр</a>
       <a href="#calc">Линкээр захиалах</a>
@@ -373,7 +380,8 @@ form.co{display:grid;gap:10px;margin-top:6px}
       <h2>Линкээр захиалах</h2>
       <p class="lead">АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.</p>
       <form class="calc" id="calcForm">
-        <label class="full">Барааны линк<input id="cLink" type="url" placeholder="https://..." inputmode="url"></label>
+        <label class="full">Барааны линк<input id="cLink" type="url" placeholder="https://www.amazon.com/..." inputmode="url" autocomplete="off"></label>
+        <div class="full linfo" id="linfo" aria-live="polite"></div>
         <label>Үнэ ($)<input id="cPrice" type="number" min="0" step="0.01" value="89.99"></label>
         <label>Тоо ширхэг<input id="cQty" type="number" min="1" step="1" value="1"></label>
         <label>Ойролцоо жин (кг)<input id="cKg" type="number" min="0.1" step="0.1" value="1.2"></label>
@@ -421,10 +429,10 @@ form.co{display:grid;gap:10px;margin-top:6px}
 
 <footer class="band">
   <div class="wrap">
-    <div><a class="logo" href="#top" aria-label="SoftStore нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Soft</b>Store</span></span></a><p>Америкаас захиалга, карго, хүргэлт.</p></div>
+    <div><a class="logo" href="#top" aria-label="EasyBox нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Easy</b>Box</span></span></a><p>Америкаас захиалга, карго, хүргэлт.</p></div>
     <div><h4>Цэс</h4><a href="#shop">Дэлгүүр</a><a href="#calc">Линкээр захиалах</a><a href="#track">Ачаа хянах</a><a href="#faq">Асуулт</a><a href="admin.html">Админ</a></div>
     <div><h4>Холбоо барих</h4><p id="sPhone">Утас: 555-0123 (жишээ)</p><p id="sHours">Даваа–Бямба 10:00–19:00</p></div>
-    <div class="copy">© 2026 SoftStore</div>
+    <div class="copy">© 2026 EasyBox</div>
   </div>
 </footer>
 
@@ -534,18 +542,109 @@ function renderGrid(){
   }).join('') : `<p class="empty">"${esc(st.q)}" олдсонгүй. <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
 }
 
+// ---- Линк таних ----
+// АНУ доторх хүргэлт: free = үнэгүй болох доод дүн ($), fee = түүнээс доош үед ($). Ойролцоо утга.
+const STORES = [
+  {d:'amazon.com', n:'Amazon', free:35, fee:6.99},
+  {d:'walmart.com', n:'Walmart', free:35, fee:6.99},
+  {d:'target.com', n:'Target', free:35, fee:5.99},
+  {d:'bestbuy.com', n:'Best Buy', free:35, fee:5.99},
+  {d:'nike.com', n:'Nike', free:50, fee:5},
+  {d:'apple.com', n:'Apple', free:0, fee:0},
+  {d:'ebay.com', n:'eBay'}, {d:'etsy.com', n:'Etsy'}, {d:'iherb.com', n:'iHerb'}, {d:'costco.com', n:'Costco'},
+  {d:'sephora.com', n:'Sephora'}, {d:'macys.com', n:"Macy's"}, {d:'nordstrom.com', n:'Nordstrom'}, {d:'adidas.com', n:'Adidas'},
+  {d:'newbalance.com', n:'New Balance'}, {d:'gap.com', n:'Gap'}, {d:'carters.com', n:"Carter's"}, {d:'ulta.com', n:'Ulta'}
+];
+const NOT_US = /(\.(co\.uk|uk|de|fr|it|es|nl|pl|ru|cn|jp|co\.jp|kr|co\.kr|in|ca|com\.au|au|mx|br|tr|mn)$)|(^|\.)(aliexpress|taobao|tmall|1688|temu|shein|jd)\./;
+const KG_GUESS = [
+  [/laptop|macbook|notebook|monitor/, 2.5], [/boot|гутал/, 2], [/jacket|coat|puffer|parka|хүрэм/, 1.6],
+  [/sneaker|shoe|running|пүүз/, 1.2], [/backpack|stroller/, 1.2], [/ipad|tablet|kindle|console|switch/, 1],
+  [/lego|toy|blocks|тоглоом/, 1], [/bag|purse|handbag|tote|цүнх/, 1], [/jeans|hoodie|sweater|pants|sweatshirt/, .8],
+  [/shirt|tee|dress|legging|sock/, .4], [/iphone|phone|galaxy|pixel/, .5], [/headphone|earbud|airpods|speaker/, .5],
+  [/watch|bracelet|ring|necklace/, .3], [/vitamin|supplement|capsule|gumm|omega|protein|витамин/, .4],
+  [/serum|cream|lotion|lipstick|perfume|cologne|sunscreen|shampoo|makeup/, .3]
+];
+let L = {key:'', mem:{}, autoShip:true, info:null, t:0};
+
+function parseLink(raw){
+  raw = (raw || '').trim();
+  if (!raw) return {ok:false, empty:true};
+  let u;
+  try { u = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : 'https://' + raw); } catch(e){ return {ok:false, err:'Линк буруу байна. https:// -ээр эхэлсэн бүтэн хаяг оруулна уу.'}; }
+  if (!/^https?:$/.test(u.protocol) || !/\.[a-z]{2,}$/i.test(u.hostname)) return {ok:false, err:'Линк буруу байна. https:// -ээр эхэлсэн бүтэн хаяг оруулна уу.'};
+  const host = u.hostname.toLowerCase().replace(/^(www|smile|m|www2)\./, '');
+  const store = STORES.find(s => host === s.d || host.endsWith('.' + s.d)) || null;
+  const segs = u.pathname.split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch(e){ return s; } });
+  let slug = '';
+  const dp = segs.findIndex(s => /^(dp|gp|ip|p|product|products|itm|listing)$/i.test(s));
+  if (dp > 0 && /[a-z].*[-_+]/i.test(segs[dp - 1])) slug = segs[dp - 1];
+  if (!slug) slug = segs.filter(s => /[a-z]{3,}/i.test(s) && /[-_+]/.test(s)).sort((a, b) => b.length - a.length)[0] || '';
+  const name = slug.replace(/\.(html?|aspx|php)$/i, '').replace(/[-_+]+/g, ' ').replace(/\b[A-Z0-9]{8,}\b|\b\d{5,}\b/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  const low = (name + ' ' + segs.join(' ')).toLowerCase();
+  const g = KG_GUESS.find(([re]) => re.test(low));
+  return {ok:true, url:u.href, host, store, name, kg:g ? g[1] : 1, guessed:!!g, notUS:NOT_US.test(host), key:host + u.pathname.replace(/\/+$/, '')};
+}
+
+function renderLinfo(i){
+  const box = $('linfo');
+  box.className = 'full linfo';
+  if (!i || i.empty){ box.innerHTML = ''; return; }
+  if (!i.ok){ box.classList.add('warn'); box.innerHTML = `<span class="tag">Алдаа</span><span>${esc(i.err)}</span>`; return; }
+  if (i.notUS) box.classList.add('warn');
+  const ship = i.store && i.store.free != null
+    ? (i.store.free === 0 ? 'АНУ доторх хүргэлт үнэгүй' : `$${i.store.free}-оос дээш бол АНУ доторх хүргэлт үнэгүй, доош бол ~$${i.store.fee}`)
+    : 'АНУ доторх хүргэлтийг дэлгүүрийн хуудаснаас харж оруулна уу';
+  box.innerHTML = `<span class="tag">${esc(i.store ? i.store.n : i.host)}</span><span>
+    <b>${esc(i.name || 'Барааны нэрийг линкээс олсонгүй')}</b>
+    ${i.notUS ? 'Энэ АНУ-ын дэлгүүр биш байж магадгүй. Бид зөвхөн АНУ-аас захиална.' : `${ship}. Жин ${i.guessed ? '~' + i.kg + ' кг гэж таамагласан' : 'тодорхойгүй тул 1 кг гэж тавьсан'}, засаж болно.`}
+  </span>`;
+}
+
+function autoShip(){
+  const i = L.info;
+  if (!L.autoShip || !i || !i.ok || !i.store || i.store.free == null) return;
+  const sum = (parseFloat($('cPrice').value) || 0) * Math.max(1, Math.round(parseFloat($('cQty').value) || 1));
+  $('cShip').value = sum >= i.store.free ? 0 : i.store.fee;
+  st.calc.cShip = $('cShip').value;
+}
+
+function onLink(){
+  const i = parseLink($('cLink').value);
+  L.info = i;
+  if (i.ok && i.key !== L.key){
+    if (L.key) L.mem[L.key] = {cPrice:$('cPrice').value, cQty:$('cQty').value, cKg:$('cKg').value, cShip:$('cShip').value, a:L.autoShip};
+    const m = L.mem[i.key];
+    if (m){ ['cPrice','cQty','cKg','cShip'].forEach(k => $(k).value = m[k]); L.autoShip = m.a; }
+    else {
+      if (L.key){ $('cPrice').value = ''; $('cQty').value = 1; }
+      $('cKg').value = i.kg; $('cShip').value = 0; L.autoShip = true;
+    }
+    ['cPrice','cQty','cKg','cShip'].forEach(k => st.calc[k] = $(k).value);
+    L.key = i.key;
+  }
+  renderLinfo(i); autoShip(); renderCalc(); snap();
+}
+
 function calcVals(){
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
   return {link:$('cLink').value.trim(), usd:n('cPrice'), qty:Math.max(1, Math.round(n('cQty')) || 1), kg:n('cKg'), ship:n('cShip')};
 }
 function renderCalc(){
   const v = calcVals();
+  $('cPrice').classList.toggle('need', !v.usd && !!L.info?.ok);
+  if (!v.usd){
+    $('res').innerHTML = `<h3>Үнийн задаргаа</h3><p>${L.info?.ok ? 'Линк танигдлаа. Одоо дэлгүүрийн хуудсанд байгаа <b>үнийг ($)</b> оруулна уу.' : 'Барааны үнийг ($) оруулахад нийт дүн энд гарна.'}</p>
+      <div class="row total"><span>Нийт</span><span>—</span></div>`;
+    return {v, total:0};
+  }
   const goods = (v.usd * v.qty + v.ship);
   const g = goods * RATE, fee = g * FEE, cargo = Math.max(.1, v.kg) * v.qty * KG;
   const duty = goods > DUTY_FREE ? (g * 0.05 + (g * 1.05) * 0.10) : 0;
   const total = Math.ceil((g + fee + cargo + duty) / 100) * 100;
+  const i = L.info;
   $('res').innerHTML = `<h3>Үнийн задаргаа</h3>
-    <div class="row"><span>Барааны үнэ ($${goods.toFixed(2)})</span><span>${fmt(g)}</span></div>
+    ${i && i.ok ? `<div class="row"><span>${esc(i.store ? i.store.n : i.host)}</span><span>${esc((i.name || '').slice(0, 28))}${(i.name || '').length > 28 ? '…' : ''}</span></div>` : ''}
+    <div class="row"><span>Барааны үнэ ($${(v.usd * v.qty).toFixed(2)}${v.ship ? ' + хүргэлт $' + v.ship.toFixed(2) : ''})</span><span>${fmt(g)}</span></div>
     <div class="row"><span>Үйлчилгээний шимтгэл ${+(FEE * 100).toFixed(2)}%</span><span>${fmt(fee)}</span></div>
     <div class="row"><span>Карго (${(Math.max(.1, v.kg) * v.qty).toFixed(1)} кг × ${fmt(KG)})</span><span>${fmt(cargo)}</span></div>
     <div class="row"><span>Гааль + НӨАТ ${goods > DUTY_FREE ? '' : '($' + DUTY_FREE + ' хүртэл 0)'}</span><span>${fmt(duty)}</span></div>
@@ -637,22 +736,35 @@ document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name 
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
 $('q').addEventListener('input', e => { st.q = e.target.value; renderGrid(); snap(); });
 $('sort').addEventListener('change', e => { st.sort = e.target.value; renderGrid(); snap(); });
-$('calcForm').addEventListener('input', e => { st.calc[e.target.id] = e.target.value; renderCalc(); snap(); });
+$('calcForm').addEventListener('input', e => {
+  const id = e.target.id;
+  st.calc[id] = e.target.value;
+  if (id === 'cLink'){ clearTimeout(L.t); L.t = setTimeout(onLink, e.inputType === 'insertFromPaste' ? 0 : 500); return; }
+  if (id === 'cShip') L.autoShip = false;
+  if (id === 'cPrice' || id === 'cQty') autoShip();
+  renderCalc(); snap();
+});
+$('cLink').addEventListener('change', () => { clearTimeout(L.t); onLink(); });
 $('calcForm').addEventListener('submit', e => {
   e.preventDefault();
+  clearTimeout(L.t); onLink();
+  const i = L.info;
+  if (i && !i.ok && !i.empty){ $('cLink').focus(); toast('Линкээ шалгана уу'); return; }
   const {v, total} = renderCalc();
+  if (!v.usd){ $('cPrice').focus(); toast('Барааны үнийг ($) оруулна уу'); return; }
   const id = 'u' + Date.now();
-  let host = 'Линкээр захиалга';
-  try { if (v.link) host = new URL(v.link).hostname.replace(/^www\./, '') + ' бараа'; } catch(err) {}
-  st.custom[id] = {id, cat:'link', t:host + ' ($' + v.usd.toFixed(2) + ')', mnt: Math.ceil(total / v.qty / 100) * 100};
-  st.cart[id] = v.qty; st.calc = {}; e.target.reset(); renderCalc();
+  const where = i && i.ok ? (i.store ? i.store.n : i.host) : '';
+  const t = (i && i.ok && i.name) ? i.name + ' · ' + where : (where ? where + ' бараа' : 'Линкээр захиалга') + ' ($' + v.usd.toFixed(2) + ')';
+  st.custom[id] = {id, cat:'link', t, link: i && i.ok ? i.url : '', usd:v.usd, mnt: Math.ceil(total / v.qty / 100) * 100};
+  st.cart[id] = v.qty; st.calc = {}; e.target.reset();
+  L = {key:'', mem:{}, autoShip:true, info:null, t:0}; renderLinfo(null); renderCalc();
   save(); renderCart(); bump(); setOpen(true); snap();
 });
 $('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.value; snap(); } });
 $('dfoot').addEventListener('submit', e => {
   e.preventDefault();
   const T = totals();
-  const items = T.ids.map(id => { const p = prod(id); return {t:p.t, qty:st.cart[id], price:p.mnt || cost(p.usd, p.kg)}; });
+  const items = T.ids.map(id => { const p = prod(id); return {t:p.t, qty:st.cart[id], price:p.mnt || cost(p.usd, p.kg), ...(p.link ? {link:p.link} : {})}; });
   document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty,
     name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:$('fPay').value}}));
   $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Нэвтэрсэн бол захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдана.</p></div>`;
@@ -665,6 +777,7 @@ function start(d){
   if (d && typeof d === 'object') st = Object.assign(st, d);
   $('q').value = st.q; $('sort').value = st.sort;
   Object.entries(st.calc || {}).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+  L.info = parseLink($('cLink').value); if (L.info.ok) L.key = L.info.key; renderLinfo(L.info);
   $('nItems').textContent = P.length; $('kgFact').textContent = fmt(KG); $('kgBig').textContent = fmt(KG);
   renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack();
   if (st.open) document.body.classList.add('open');

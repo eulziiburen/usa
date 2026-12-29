@@ -1,4 +1,4 @@
-// SoftStore — Firebase тохиргоо (index.html болон admin.html хоёулаа ашиглана)
+// EasyBox — Firebase тохиргоо (index.html болон admin.html хоёулаа ашиглана)
 // Эдгээр утга нийтэд харагдах нь хэвийн; хамгаалалтыг Firestore Rules хийдэг.
 window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCh--zpfCu_95jYP94pz3H-o3ptNP1WVro",
