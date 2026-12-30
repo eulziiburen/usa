@@ -17,7 +17,7 @@ const D = {
   'Эрэмбэлэх':'Sort','Эрэлттэй нь эхэнд':'Most popular','Үнэ: багаас их':'Price: low to high','Үнэ: ихээс бага':'Price: high to low','Ангилал':'Category',
   'Бүгд':'All','Электрон':'Electronics','Гутал':'Shoes','Хувцас':'Clothing','Цүнх':'Bags','Витамин':'Vitamins','Гоо сайхан':'Beauty','Хүүхэд':'Kids',
   'Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.':'Products, prices and exchange rate are examples. Prices include cargo and delivery.',
-  'Сагслах':'Add','Сагсанд':'In cart','Энэ ангилалд одоогоор бараа алга.':'No products in this category yet.','хэсгийг ашиглаарай.':'is another way to get it.',
+  'Карго багтсан':'Cargo included','Сагслах':'Add','Сагсанд':'In cart','Энэ ангилалд одоогоор бараа алга.':'No products in this category yet.','хэсгийг ашиглаарай.':'is another way to get it.',
   'Тооцоолуур':'Calculator','АНУ-ын онлайн дэлгүүрт байгаа барааныхаа линк, үнэ, жинг оруулаад нийт төлөх дүнгээ шууд хараарай.':'Enter the link, price and weight of an item from a US online store and see your total right away.',
   'Барааны линк':'Product link','Үнэ ($)':'Price ($)','Тоо ширхэг':'Quantity','Ойролцоо жин (кг)':'Approx. weight (kg)','АНУ доторх хүргэлт ($)':'US domestic shipping ($)','Сагсанд нэмэх':'Add to cart',
   'Үнийн задаргаа':'Price breakdown','Барааны үнийг ($) оруулахад нийт дүн энд гарна.':'Enter the item price ($) to see the total here.',

@@ -265,6 +265,8 @@ const oldOf = p => curOf(p) === 'USD' ? +p.old || 0 : +p.amtOld || 0;
 const money = (n, c) => c === 'MNT' ? fmt(n) : CUR[c][0] + (+n || 0).toLocaleString('en-US', {maximumFractionDigits:2}).replace(/,/g, ' ');
 const toUsd = (n, c) => c === 'USD' ? n : n * curRate(c) / settings.rate;
 function syncUsd(p){ const c = curOf(p); if (c !== 'USD' && curRate(c) && settings.rate){ p.usd = toUsd(amtOf(p), c); p.old = toUsd(oldOf(p), c); } return p; }
+// ₮-өөр оруулсан үнэ бол эцсийн үнэ: шимтгэл, карго нэмэхгүй
+const siteCost = p => curOf(p) === 'MNT' ? Math.round(amtOf(p)) : cost(p.usd, p.kg);
 let orders = [], products = [], settings = {...DEFAULT_SETTINGS}, filt = {q:'', s:''}, pq = '', pcat = '', pst = '', pmin = '', pmax = '', psort = {k:'pop', d:-1};
 let admins = [], adminsErr = '', amOwner = false, users = [], usersErr = '', uq = '';
 const myEmail = () => (user?.email || '').toLowerCase();
@@ -616,7 +618,7 @@ function productsTable(){
   const words = pq.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const lo = pmin === '' ? -Infinity : +pmin, hi = pmax === '' ? Infinity : +pmax;
   const SK = {t:p => (p.t || '').toLowerCase(), cat:p => (CATNAME[p.cat] || '~').toLowerCase(), usd:p => +p.usd || 0, kg:p => +p.kg || 0,
-    price:p => cost(p.usd, p.kg), active:p => p.active === false ? 1 : 0, pop:p => +p.pop || 0};
+    price:p => siteCost(p), active:p => p.active === false ? 1 : 0, pop:p => +p.pop || 0};
   const key = SK[psort.k] || SK.pop;
   const list = products.filter(p => (!pcat || (pcat === '?' ? !CATNAME[p.cat] : p.cat === pcat))
     && (!pst || (pst === 'on' ? p.active !== false : pst === 'off' ? p.active === false : +p.old > +p.usd))
@@ -631,7 +633,7 @@ function productsTable(){
       <td>${esc(CATNAME[p.cat] || p.cat)}</td>
       <td class="num">${money(amtOf(p), curOf(p))}${+p.old > +p.usd ? `<div class="small"><s>${money(oldOf(p), curOf(p))}</s></div>` : ''}</td>
       <td class="num">${esc(p.kg)} кг</td>
-      <td class="num">${fmt(cost(p.usd, p.kg))}</td>
+      <td class="num">${fmt(siteCost(p))}</td>
       <td>${p.active === false ? '<span class="pill off">Нуусан</span>' : '<span class="pill">Харагдана</span>'}</td>
       <td class="acts"><button class="btn ghost sm" type="button" data-edit="${esc(p.id)}">Засах</button><button class="btn danger sm" type="button" data-delp="${esc(p.id)}">Устгах</button></td>
     </tr>`).join('')}</tbody></table>` : '<div class="empty">Бараа олдсонгүй.</div>';
@@ -678,7 +680,8 @@ function prevProduct(){
   const c = $('p_cur').value, amt = +$('p_usd').value || 0, r = curRate(c), kg = +$('p_kg').value || 0;
   document.querySelectorAll('#pdlg [data-cur]').forEach(el => el.textContent = CUR[c][0]);
   if (!r){ $('p_prev').innerHTML = `<span class="err">${CUR[c][1]}-ийн ханш оруулаагүй байна. Тохиргоо → «Үнэ ба карго» хэсэгт эхлээд ханшаа оруулна уу.</span>`; return; }
-  $('p_prev').innerHTML = `Сайт дээрх үнэ: <strong>${fmt(cost(toUsd(amt, c), kg))}</strong> <span class="small">(${money(amt, c)}${c === 'MNT' ? '' : ` × ${r}₮`} + ${settings.feePct}% шимтгэл + ${Math.max(.1, kg)} кг × ${fmt(settings.kg)})</span>`;
+  if (c === 'MNT'){ $('p_prev').innerHTML = `Сайт дээрх үнэ: <strong>${fmt(amt)}</strong> <span class="small">(эцсийн үнэ: шимтгэл, карго нэмэгдэхгүй)</span>`; return; }
+  $('p_prev').innerHTML = `Сайт дээрх үнэ: <strong>${fmt(cost(toUsd(amt, c), kg))}</strong> <span class="small">(${money(amt, c)} × ${r}₮ + ${settings.feePct}% шимтгэл + ${Math.max(.1, kg)} кг × ${fmt(settings.kg)})</span>`;
 }
 ['p_usd', 'p_kg', 'p_cur'].forEach(id => $(id).addEventListener('input', prevProduct));
 
