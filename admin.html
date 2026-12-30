@@ -150,6 +150,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
       <label>Жин (кг)<input id="p_kg" type="number" min="0" step="0.1" required></label>
     </div>
     <label>Зургийн линк (https://…)<input id="p_img" type="url" placeholder="хоосон бол ангиллын дүрс"></label>
+    <label class="chk"><input id="p_ready" type="checkbox"> Бэлэн байгаа («Бэлэн бараа» ангилалд гарна)</label>
     <label class="chk"><input id="p_active" type="checkbox" checked> Сайт дээр харуулах</label>
     <p class="preview" id="p_prev"></p>
     <p class="err" id="p_err"></p>
@@ -600,7 +601,7 @@ function productsPane(){
     return;
   }
   $('pane').innerHTML = `<div class="bar"><h2>Бараа</h2><div class="tools"><input id="pq" type="search" placeholder="Бараа эсвэл ангилал хайх…" aria-label="Бараа хайх" value="${esc(pq)}"><select id="pcf" aria-label="Ангиллаар шүүх"><option value="">Бүх ангилал</option>${CATS.map(([k, n]) => `<option value="${esc(k)}"${pcat === k ? ' selected' : ''}>${esc(n)} (${products.filter(p => p.cat === k).length})</option>`).join('')}${products.some(p => !CATNAME[p.cat]) ? `<option value="?"${pcat === '?' ? ' selected' : ''}>Ангилалгүй (${products.filter(p => !CATNAME[p.cat]).length})</option>` : ''}</select>
-    <select id="psf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option><option value="on"${pst === 'on' ? ' selected' : ''}>Харагдана</option><option value="off"${pst === 'off' ? ' selected' : ''}>Нуусан</option><option value="sale"${pst === 'sale' ? ' selected' : ''}>Хямдралтай</option></select>
+    <select id="psf" aria-label="Төлөвөөр шүүх"><option value="">Бүх төлөв</option><option value="on"${pst === 'on' ? ' selected' : ''}>Харагдана</option><option value="off"${pst === 'off' ? ' selected' : ''}>Нуусан</option><option value="sale"${pst === 'sale' ? ' selected' : ''}>Хямдралтай</option><option value="ready"${pst === 'ready' ? ' selected' : ''}>Бэлэн бараа</option></select>
     <input id="pmin" type="number" min="0" step="any" placeholder="Үнэ $ доод" aria-label="Үнийн доод хязгаар ($)" value="${esc(pmin)}" style="width:120px">
     <input id="pmax" type="number" min="0" step="any" placeholder="Үнэ $ дээд" aria-label="Үнийн дээд хязгаар ($)" value="${esc(pmax)}" style="width:120px">
     <button class="btn ghost" type="button" id="pclr">Цэвэрлэх</button>
@@ -621,7 +622,7 @@ function productsTable(){
     price:p => siteCost(p), active:p => p.active === false ? 1 : 0, pop:p => +p.pop || 0};
   const key = SK[psort.k] || SK.pop;
   const list = products.filter(p => (!pcat || (pcat === '?' ? !CATNAME[p.cat] : p.cat === pcat))
-    && (!pst || (pst === 'on' ? p.active !== false : pst === 'off' ? p.active === false : +p.old > +p.usd))
+    && (!pst || (pst === 'on' ? p.active !== false : pst === 'off' ? p.active === false : pst === 'ready' ? p.ready === true : +p.old > +p.usd))
     && (+p.usd || 0) >= lo && (+p.usd || 0) <= hi
     && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, CATNAME[p.cat], p.cat].join(' ').toLowerCase())))
     .sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * psort.d; });
@@ -634,7 +635,7 @@ function productsTable(){
       <td class="num">${money(amtOf(p), curOf(p))}${+p.old > +p.usd ? `<div class="small"><s>${money(oldOf(p), curOf(p))}</s></div>` : ''}</td>
       <td class="num">${esc(p.kg)} кг</td>
       <td class="num">${fmt(siteCost(p))}</td>
-      <td>${p.active === false ? '<span class="pill off">Нуусан</span>' : '<span class="pill">Харагдана</span>'}</td>
+      <td>${p.active === false ? '<span class="pill off">Нуусан</span>' : '<span class="pill">Харагдана</span>'}${p.ready === true ? ' <span class="pill">Бэлэн</span>' : ''}</td>
       <td class="acts"><button class="btn ghost sm" type="button" data-edit="${esc(p.id)}">Засах</button><button class="btn danger sm" type="button" data-delp="${esc(p.id)}">Устгах</button></td>
     </tr>`).join('')}</tbody></table>` : '<div class="empty">Бараа олдсонгүй.</div>';
   $('ptbl').querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
@@ -672,7 +673,7 @@ function openProduct(p){
   $('catBox').hidden = true;
   $('p_pop').value = p?.pop ?? 50; $('p_cur').innerHTML = Object.entries(CUR).map(([k, [s, n]]) => `<option value="${k}">${s} ${n}</option>`).join('');
   $('p_cur').value = curOf(p); $('p_usd').value = p ? amtOf(p) : ''; $('p_old').value = p && oldOf(p) ? oldOf(p) : '';
-  $('p_kg').value = p?.kg ?? ''; $('p_img').value = p?.img || ''; $('p_active').checked = p ? p.active !== false : true;
+  $('p_kg').value = p?.kg ?? ''; $('p_img').value = p?.img || ''; $('p_active').checked = p ? p.active !== false : true; $('p_ready').checked = p?.ready === true;
   $('p_err').textContent = ''; prevProduct();
   $('pdlg').showModal();
 }
@@ -690,7 +691,7 @@ const LAT = {а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:
 function catId(name){
   let id = name.toLowerCase().split('').map(c => LAT[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'cat';
   const base = id; let n = 2;
-  while (CATNAME[id] || id === 'all') id = base + '-' + n++;
+  while (CATNAME[id] || id === 'all' || id === 'ready') id = base + '-' + n++;
   return id;
 }
 const catClose = () => { $('catBox').hidden = true; $('catErr').textContent = ''; $('catNew').focus(); };
@@ -726,7 +727,7 @@ $('pform').onsubmit = async e => {
   const cur = $('p_cur').value, amt = +$('p_usd').value || 0, amtOld = +$('p_old').value || 0;
   if (!curRate(cur)){ $('p_err').textContent = `${CUR[cur][1]}-ийн ханшийг Тохиргоо хэсэгт эхлээд оруулна уу.`; return; }
   const data = {t:$('p_t').value.trim(), d:$('p_d').value.trim(), t_en:$('p_ten').value.trim(), d_en:$('p_den').value.trim(), cat:$('p_cat').value, pop:+$('p_pop').value || 0,
-    cur, amt, amtOld, usd:toUsd(amt, cur), old:toUsd(amtOld, cur), kg:+$('p_kg').value || 0, img, active:$('p_active').checked, updatedAt:fb.serverTimestamp()};
+    cur, amt, amtOld, usd:toUsd(amt, cur), old:toUsd(amtOld, cur), kg:+$('p_kg').value || 0, img, active:$('p_active').checked, ready:$('p_ready').checked, updatedAt:fb.serverTimestamp()};
   try {
     if (editing){ await fb.setDoc(fb.doc(fb.db, 'products', editing.id), data, {merge:true}); Object.assign(editing, data); }
     else { const ref = await fb.addDoc(fb.collection(fb.db, 'products'), data); products.push({...data, id:ref.id}); }

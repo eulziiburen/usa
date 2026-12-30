@@ -13,7 +13,7 @@ const D = {
   'Хэрхэн ажилладаг':'How it works','Сонгох':'Choose','Бэлэн барааг сагслах эсвэл АНУ-ын дэлгүүрийн линкээ оруулна.':'Add products to your cart or paste a link from a US store.',
   'Бид худалдаж авна':'We buy it','Төгрөгөөр төлөөд, бид АНУ-д захиалж агуулахдаа хүлээн авна.':'You pay in tugrik; we order it in the US and receive it at our warehouse.',
   'Гэрт хүргэнэ':'Delivered home','Агаараар 7–14 хоногт ирж, Улаанбаатарт хаягаар хүргэнэ.':'Arrives by air in 7–14 days and is delivered to your address in Ulaanbaatar.',
-  'Бэлэн бараа':'Products','Хайх':'Search','Хайх: бараа эсвэл ангилал (гутал, витамин...)':'Search products or categories (shoes, vitamins...)',
+  'Бүх бараа':'All products','Бэлэн бараа':'In stock','Бэлэн':'In stock','Хайх':'Search','Хайх: бараа эсвэл ангилал (гутал, витамин...)':'Search products or categories (shoes, vitamins...)',
   'Эрэмбэлэх':'Sort','Эрэлттэй нь эхэнд':'Most popular','Үнэ: багаас их':'Price: low to high','Үнэ: ихээс бага':'Price: high to low','Ангилал':'Category',
   'Бүгд':'All','Электрон':'Electronics','Гутал':'Shoes','Хувцас':'Clothing','Цүнх':'Bags','Витамин':'Vitamins','Гоо сайхан':'Beauty','Хүүхэд':'Kids',
   'Бараа, үнэ, ханш нь жишээ. Үнэд карго, хүргэлт багтсан.':'Products, prices and exchange rate are examples. Prices include cargo and delivery.',

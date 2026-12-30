@@ -177,6 +177,7 @@ input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .3s}
 .card:hover .pic img{transform:scale(1.04)}
 .pic em{position:absolute;left:12px;top:12px;font-style:normal;font-size:13px;font-weight:800;background:var(--red);color:#fff;padding:3px 10px;border-radius:999px}
+.pic .rdy{position:absolute;left:12px;bottom:12px;font-size:12px;font-weight:800;background:#137a45;color:#fff;padding:3px 10px;border-radius:999px}
 .pic small{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:var(--grey);background:var(--card);padding:3px 10px;border-radius:999px}
 .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
 .body h3{font-size:16px;font-weight:700;font-stretch:100%;line-height:1.3}
@@ -386,7 +387,7 @@ button:disabled{opacity:.6;cursor:default}
 <section class="band" id="shop">
   <div class="wrap">
     <div class="bar">
-      <div><span class="kick">Дэлгүүр</span><h2 id="shopTitle">Бэлэн бараа</h2></div>
+      <div><span class="kick">Дэлгүүр</span><h2 id="shopTitle">Бүх бараа</h2></div>
       <div class="tools">
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Хайх: бараа эсвэл ангилал (гутал, витамин...)" aria-label="Хайх"></label>
         <select id="sort" aria-label="Эрэмбэлэх">
@@ -506,6 +507,7 @@ const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>';
 let CATS = [
   {id:'all', name:'Бүгд'},
+  {id:'ready', name:'Бэлэн бараа'}, // админд «Бэлэн байгаа» гэж тэмдэглэсэн бараанууд
   {id:'tech', name:'Электрон'},
   {id:'shoes', name:'Гутал'},
   {id:'wear', name:'Хувцас'},
@@ -575,13 +577,13 @@ function renderGrid(){
   // Хайлт: барааны нэр, тайлбар, ангиллын нэрээр; хэд хэдэн үг бол бүгд таарах ёстой
   const words = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
-  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat), p.t_en, p.d_en, ...(window.EB_LANG === 'en' ? [p.t, p.d, catName(p.cat)].map(window.EB_TR) : [])].join(' ').toLowerCase())));
+  const list = P.filter(p => (st.cat === 'all' || (st.cat === 'ready' ? p.ready === true : p.cat === st.cat)) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat), p.t_en, p.d_en, ...(window.EB_LANG === 'en' ? [p.t, p.d, catName(p.cat)].map(window.EB_TR) : [])].join(' ').toLowerCase())));
   list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>priceOf(a)-priceOf(b), hi:(a,b)=>priceOf(b)-priceOf(a)}[st.sort]);
-  $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бэлэн бараа'}).name;
+  $('shopTitle').textContent = st.cat === 'all' ? 'Бүх бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бүх бараа'}).name;
   $('grid').innerHTML = list.length ? list.map(p => {
     const inC = st.cart[p.id];
     const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy" data-ic="${esc(p.cat)}">` : (ICON[p.cat] || ICON.link);
-    return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${esc(p.kg)} кг</small></div>
+    return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}${p.ready === true ? '<span class="rdy">Бэлэн</span>' : ''}<small>${esc(p.kg)} кг</small></div>
       <div class="body"><h3>${esc(loc(p, 't'))}</h3><p>${esc(loc(p, 'd'))}</p>
       <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(oldPriceOf(p))}</s>` : ''}${fmt(priceOf(p))}</div><div class="usd">${p.cur === 'MNT' ? 'Карго багтсан' : srcPrice(p) + ' + карго'}</div></div>
       <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
@@ -776,7 +778,7 @@ function social(id, v, host){
 function applySite(s){
   social('sFb', s.facebook, 'facebook.com'); social('sIg', s.instagram, 'instagram.com');
   const arr = k => Array.isArray(s[k]) && s[k].length ? s[k] : null;
-  if (arr('cats')) CATS = [{id:'all', name:'Бүгд'}, ...s.cats.filter(c => c && c.id && c.id !== 'all').map(c => ({id:String(c.id), name:String(c.name || c.id)}))];
+  if (arr('cats')) CATS = [{id:'all', name:'Бүгд'}, {id:'ready', name:'Бэлэн бараа'}, ...s.cats.filter(c => c && c.id && c.id !== 'all' && c.id !== 'ready').map(c => ({id:String(c.id), name:String(c.name || c.id)}))];
   if (!CATS.some(c => c.id === st.cat)) st.cat = 'all';
   if (arr('statuses')) STEPS = s.statuses.filter(Boolean).map(x => [String(x), '']);
   if (arr('stores')) STORES = s.stores.filter(x => x && x.d).map(x => ({d:String(x.d).toLowerCase(), n:String(x.n || x.d), ...(typeof x.free === 'number' ? {free:x.free, fee:+x.fee || 0} : {})}));
