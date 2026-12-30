@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EasyBox</title>
+<title>EasyBox — Америкаас бараа захиалга, карго, хүргэлт</title>
+<meta name="description" content="АНУ-ын онлайн дэлгүүрээс бараа захиалж, агаарын каргогоор Улаанбаатарт хүргүүлээрэй. Бэлэн бараа, линкээр захиалах үнийн тооцоолуур, ачааны хяналт.">
+<link rel="canonical" href="https://www.easybox.mn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EasyBox">
+<meta property="og:locale" content="mn_MN">
+<meta property="og:url" content="https://www.easybox.mn/">
+<meta property="og:title" content="EasyBox — Америкаас бараа захиалга, карго, хүргэлт">
+<meta property="og:description" content="АНУ-ын дурын онлайн дэлгүүрийн линкээр захиалж, нийт үнээ төгрөгөөр урьдчилан хараарай.">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f5f7fb">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#090f1d">
 <meta name="claude:search" content="АНУ-аас бараа захиалж Монголд хүргэдэг онлайн дэлгүүр. Электрон бараа, хувцас, гутал, витамин, гоо сайхан, хүүхдийн барааг ангиллаар үзэж сагсална; дурын линкээр захиалах үнийн тооцоолуур, ачааны хяналттай. Цагаан дэвсгэр, хар хөх, улаан өнгөтэй, ачааны онгоцны зурагтай карго дэлгүүр.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -252,6 +262,7 @@ footer .logo{margin-bottom:12px;opacity:1}
 .row.total{font-size:20px;font-weight:800}
 form.co{display:grid;gap:10px;margin-top:6px}
 .note{background:var(--soft);border-radius:16px;padding:20px;font-size:15px;margin-top:20px;display:grid;gap:8px}
+button:disabled{opacity:.6;cursor:default}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 12px 30px rgba(10,30,70,.3)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -297,7 +308,7 @@ form.co{display:grid;gap:10px;margin-top:6px}
   <div class="wrap">
     <div>
       <span class="eyebrow"><i></i><span id="heroEyebrow">АНУ → Улаанбаатар · агаарын карго</span></span>
-      <h1 id="heroTitle">Америкийн барааг <em>Улаанбаатарт</em> 7–14 хоногт</h1>
+      <h1 id="heroTitle">Америкийн барааг <em>Улаанбаатарт</em> 7–&#8288;14 хоногт</h1>
       <p id="heroText">Бэлэн бараанаас сонгох, эсвэл АНУ-ын дурын онлайн дэлгүүрийн линкээ илгээгээрэй. Бид худалдаж аваад, агаараар ачиж, гэрт тань хүргэнэ. Үнийг төгрөгөөр урьдчилан харна.</p>
       <div class="cta">
         <a class="btn red" href="#shop">Бараа үзэх</a>
@@ -532,16 +543,16 @@ function renderGrid(){
   const words = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
   const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat)].join(' ').toLowerCase())));
-  list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>a.usd-b.usd, hi:(a,b)=>b.usd-a.usd}[st.sort]);
+  list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>cost(a.usd,a.kg)-cost(b.usd,b.kg), hi:(a,b)=>cost(b.usd,b.kg)-cost(a.usd,a.kg)}[st.sort]);
   $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бэлэн бараа'}).name;
   $('grid').innerHTML = list.length ? list.map(p => {
     const inC = st.cart[p.id];
-    const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : (ICON[p.cat] || ICON.link);
+    const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy" data-ic="${esc(p.cat)}">` : (ICON[p.cat] || ICON.link);
     return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${esc(p.kg)} кг</small></div>
       <div class="body"><h3>${esc(p.t)}</h3><p>${esc(p.d || '')}</p>
       <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
       <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
-  }).join('') : `<p class="empty">"${esc(st.q)}" олдсонгүй. <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
+  }).join('') : `<p class="empty">${words.length ? `"${esc(st.q.trim())}" олдсонгүй.` : 'Энэ ангилалд одоогоор бараа алга.'} <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
 }
 
 // ---- Линк таних ----
@@ -762,9 +773,9 @@ document.addEventListener('eb:data', e => {
     RATE = num(s.rate, RATE); KG = num(s.kg, KG); FEE = num(s.feePct, FEE * 100) / 100;
     DUTY_FREE = num(s.dutyFree, DUTY_FREE); LOCAL = num(s.local, LOCAL); FREE_OVER = num(s.freeOver, FREE_OVER);
     if (s.eyebrow) $('heroEyebrow').textContent = s.eyebrow;
-    if (s.heroTitle) $('heroTitle').innerHTML = esc(s.heroTitle).replace(/\*(.+?)\*/g, '<em>$1</em>');
+    if (s.heroTitle) $('heroTitle').innerHTML = esc(s.heroTitle).replace(/–/g, "–\u2060").replace(/\*(.+?)\*/g, '<em>$1</em>');
     if (s.heroText) $('heroText').textContent = s.heroText;
-    if (s.phone) $('sPhone').textContent = 'Утас: ' + s.phone;
+    if (s.phone){ const n = String(s.phone).replace(/[^\d+]/g, ''); $('sPhone').innerHTML = 'Утас: ' + (/^\+?\d{6,15}$/.test(n) ? `<a href="tel:${n}" style="display:inline">${esc(s.phone)}</a>` : esc(s.phone)); }
     if (s.hours) $('sHours').textContent = s.hours;
     if (Array.isArray(s.faq) && s.faq.length) $('faqList').innerHTML = s.faq.filter(f => f && f.q).map(f => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a || '')}</p></details>`).join('');
     applySite(s);
@@ -777,6 +788,9 @@ document.addEventListener('eb:data', e => {
 });
 document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name && !st.form.fName){ st.form.fName = u.name; renderCart(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
+// Зураг ачаалагдахгүй бол ангиллын дүрсийг харуулна
+$('grid').addEventListener('error', e => { if (e.target.dataset?.ic != null) e.target.outerHTML = ICON[e.target.dataset.ic] || ICON.link; }, true);
+$('tCode').addEventListener('keydown', e => { if (e.key === 'Enter') track(); });
 $('q').addEventListener('input', e => { st.q = e.target.value; renderGrid(); snap(); });
 $('sort').addEventListener('change', e => { st.sort = e.target.value; renderGrid(); snap(); });
 $('calcForm').addEventListener('input', e => {
@@ -804,13 +818,31 @@ $('calcForm').addEventListener('submit', e => {
   save(); renderCart(); bump(); setOpen(true); snap();
 });
 $('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.value; snap(); } });
+// Захиалга хадгалагдсан нь батлагдсаны дараа л сагсыг цэвэрлэнэ
+let sending = null;
 $('dfoot').addEventListener('submit', e => {
   e.preventDefault();
+  if (sending) return;
+  if (!navigator.onLine){ toast('Интернэт холболтоо шалгана уу'); return; }
+  if (!window.EB_LIVE){ toast('Систем ачаалагдаагүй байна. Түр хүлээгээд дахин оролдоно уу'); return; }
   const T = totals();
   const items = T.ids.map(id => { const p = prod(id); return {t:p.t, qty:st.cart[id], price:p.mnt || cost(p.usd, p.kg), ...(p.link ? {link:p.link} : {})}; });
+  sending = {T, pay:$('fPay').value};
+  const btn = $('co').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Илгээж байна…';
   document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty, status:STEPS[0][0],
     name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:$('fPay').value}}));
-  $('lines').innerHTML = `<div class="note"><h3>Захиалгын хураангуй</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(st.form.fPay || 'QPay')}</p><p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Нэвтэрсэн бол захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдана.</p></div>`;
+});
+document.addEventListener('eb:orderres', e => {
+  if (!sending) return;
+  const {T, pay} = sending, r = e.detail || {};
+  sending = null;
+  if (!r.ok){
+    renderCart();
+    toast(r.err === 'login' ? 'Захиалахын тулд нэвтэрнэ үү. Сагс хэвээр байна' : 'Захиалга хадгалж чадсангүй. Сагс хэвээр байна, дахин оролдоно уу');
+    return;
+  }
+  $('tCode').value = r.code; track();
+  $('lines').innerHTML = `<div class="note"><h3>Захиалга #${esc(r.code)} бүртгэгдлээ</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(pay)}</p><p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдсан, явцыг дугаараар нь «Ачаа хянах» хэсгээс харна.</p></div>`;
   $('dfoot').innerHTML = '<button class="btn" type="button" id="closeCart">Дэлгүүр рүү буцах</button>';
   st.cart = {}; st.custom = {}; st.form = {}; save(); $('count').textContent = 0; renderGrid(); snap();
 });
@@ -975,13 +1007,15 @@ async function saveUser(extra = {}){
 }
 
 document.addEventListener('eb:order', async e => {
-  if (!fb || !user) return;
+  const send = d => document.dispatchEvent(new CustomEvent('eb:orderres', {detail:d}));
+  if (!fb) return send({err:'error'});
+  if (!user){ send({err:'login'}); open('login'); return; }
   try {
     const status = e.detail.status || 'Захиалга авсан';
-    await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status, hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
-    toast('Захиалга таны бүртгэлд хадгалагдлаа');
+    const ref = await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status, hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
+    send({ok:true, code:ref.id.slice(0, 6).toUpperCase()});
     saveUser({...(e.detail.tel ? {tel:e.detail.tel} : {}), ...(e.detail.addr ? {addr:e.detail.addr} : {}), ...(e.detail.name && !user.displayName ? {name:e.detail.name} : {})});
-  } catch(err){ toast('Захиалга хадгалж чадсангүй'); console.error(err); }
+  } catch(err){ console.error(err); send({err:'error'}); }
 });
 
 // Ачаа хянах: нэвтэрсэн хэрэглэгчийн өөрийн захиалгаас дугаараар (эсвэл ачааны дугаараар) хайна
