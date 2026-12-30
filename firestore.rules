@@ -32,7 +32,8 @@ service cloud.firestore {
     // Захиалга: хэрэглэгч өөрийнхөө нэр дээр үүсгэж, өөрийнхөө захиалгыг уншина.
     // Админ бүгдийг уншиж, үүсгэж, засаж, устгана.
     match /orders/{id} {
-      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (signedIn() && request.resource.data.uid == request.auth.uid
+        && !('paid' in request.resource.data)); // «төлөгдсөн» гэж зөвхөн админ тэмдэглэнэ
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isAdmin();
     }

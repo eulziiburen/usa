@@ -189,7 +189,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
 const cfg = window.FIREBASE_CONFIG || {};
 const CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const CANCEL = 'Цуцалсан';
-const PAYS = ['QPay','Банкны шилжүүлэг','Карт','Бэлэн'];
+const PAYS = ['Банкны шилжүүлэг'];
 // Ангилал, төлөвийг Тохиргоо табаас засна (config/site → cats, statuses)
 let STATUSES = [], CATS = [], CATNAME = {};
 const DEFAULT_SETTINGS = {
@@ -225,7 +225,7 @@ const DEFAULT_SETTINGS = {
   faq:[
     {q:'Ямар дэлгүүрээс захиалж болох вэ?', a:'АНУ-д Монгол руу шууд хүргэдэггүй бараг бүх онлайн дэлгүүрээс. Линкээ тооцоолуурт оруулахад л хангалттай.'},
     {q:'Ямар бараа оруулж болохгүй вэ?', a:'Лити батерей дангаараа, шингэн ба аэрозоль, шатамхай бодис, зэвсэг, эм бэлдмэлийн жоргүй эм зэргийг агаараар ачих боломжгүй.'},
-    {q:'Хэрхэн төлөх вэ?', a:'QPay, банкны шилжүүлэг эсвэл картаар. Барааны үнийг урьдчилан, жингийн зөрүүг хүлээн авахдаа төлнө.'},
+    {q:'Хэрхэн төлөх вэ?', a:'Зөвхөн дансаар шилжүүлнэ. Захиалга өгсний дараа дансны дугаар, төлөх дүн, гүйлгээний утга гарна. Жингийн зөрүү гарвал хүлээн авахдаа төлнө.'},
     {q:'Хүргэлт хэд вэ?', a:'Улаанбаатар хотод 5 000₮, 100 000₮-өөс дээш захиалгад үнэгүй. Орон нутаг руу унаанд тавьж өгнө.'}
   ]
 };
@@ -318,6 +318,7 @@ async function loadAll(){
     products = pSnap.docs.map(d => ({...d.data(), id:d.id}));
     settings = {...DEFAULT_SETTINGS, ...(sDoc.exists() ? sDoc.data() : {})};
     products.forEach(syncUsd);
+    settings.faq = (settings.faq || []).map(x => x.a === 'QPay, банкны шилжүүлэг эсвэл картаар. Барааны үнийг урьдчилан, жингийн зөрүүг хүлээн авахдаа төлнө.' ? {...x, a:'Зөвхөн дансаар шилжүүлнэ. Захиалга өгсний дараа дансны дугаар, төлөх дүн, гүйлгээний утга гарна. Жингийн зөрүү гарвал хүлээн авахдаа төлнө.'} : x);
     applyLists();
     await Promise.all([loadAdmins(), loadUsers()]);
     shell();
@@ -382,7 +383,7 @@ function ordersTable(){
       <td><strong>#${esc(o.id.slice(0, 6).toUpperCase())}</strong><div class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleString('mn-MN') : ''}</div>${o.trk ? `<div class="small">Ачаа: ${esc(o.trk)}</div>` : ''}${o.note ? `<div class="small" title="${esc(o.note)}">Тэмдэглэлтэй</div>` : ''}</td>
       <td><strong>${esc(o.name)}</strong>${o.uid ? ' <span class="pill" title="Хэрэглэгч өөрийн бүртгэлээс хянана">Бүртгэлтэй</span>' : ''}<div class="small">${esc(o.tel)}</div><div class="small">${esc(o.email)}</div><div class="small">${esc(o.addr)}</div></td>
       <td><span class="pill">${o.qty || 0} ш</span><div class="items">${(o.items || []).map(i => (/^https:\/\//i.test(i.link || '') ? `<a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">${esc(i.t)}</a>` : esc(i.t)) + ' ×' + esc(i.qty)).join('<br>')}</div></td>
-      <td>${esc(o.pay)}</td>
+      <td>${esc(o.pay)}<div><button class="btn ghost sm" type="button" data-paid="${o.id}" aria-pressed="${o.paid === true}" style="margin-top:6px${o.paid === true ? ';color:#1c9a5b;border-color:currentColor' : ''}">${o.paid === true ? '✓ Төлөгдсөн' : 'Төлөөгүй'}</button></div></td>
       <td class="num">${fmt(o.total)}</td>
       <td><select class="st" data-id="${o.id}" data-s="${esc(s)}" aria-label="Төлөв">${STATUSES.map(x => `<option${x === s ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></td>
       <td class="acts"><button class="btn ghost sm" type="button" data-edito="${o.id}">Засах</button><button class="btn danger sm" type="button" data-delo="${o.id}">Устгах</button></td>
@@ -393,6 +394,12 @@ function ordersTable(){
     const hist = [...(o.hist || []), {s:v, at:Date.now()}];
     try { await fb.updateDoc(fb.doc(fb.db, 'orders', id), {status: v, hist, updatedAt: fb.serverTimestamp()}); o.status = v; o.hist = hist; sel.dataset.s = v; toast('Төлөв шинэчлэгдлээ'); }
     catch(e){ toast('Хадгалж чадсангүй: ' + errText(e)); sel.value = sel.dataset.s; }
+  });
+  $('tbl').querySelectorAll('[data-paid]').forEach(b => b.onclick = async () => {
+    const o = orders.find(x => x.id === b.dataset.paid), paid = o.paid !== true;
+    if (!confirm(`#${o.id.slice(0, 6).toUpperCase()} захиалгын ${fmt(o.total)}-ийг ${paid ? 'ТӨЛӨГДСӨН' : 'ТӨЛӨӨГҮЙ'} гэж тэмдэглэх үү?`)) return;
+    try { await fb.updateDoc(fb.doc(fb.db, 'orders', o.id), {paid, updatedAt:fb.serverTimestamp()}); o.paid = paid; ordersTable(); toast(paid ? 'Төлөгдсөн гэж тэмдэглэлээ' : 'Төлөөгүй болголоо'); }
+    catch(e){ toast('Хадгалж чадсангүй: ' + errText(e)); }
   });
   $('tbl').querySelectorAll('[data-edito]').forEach(b => b.onclick = () => openOrder(orders.find(o => o.id === b.dataset.edito)));
   $('tbl').querySelectorAll('[data-delo]').forEach(b => b.onclick = async () => {
@@ -815,6 +822,11 @@ function settingsPane(){
       ${f('s_shopNote', 'Барааны жагсаалтын доорх тэмдэглэл', s.shopNote, 'text', 'maxlength="200"')}
       ${f('s_footer', 'Хөл хэсгийн тайлбар', s.footerText, 'text', 'maxlength="200"')}
     </div>
+    <div class="sec"><h3>Төлбөр хүлээн авах данс</h3><p class="hint">Захиалга өгсөн хүнд харагдана. Дансны дугаар хоосон бол төлбөрийн мэдээлэл гарахгүй.</p><div class="grid2">
+      ${f('s_bank', 'Банк', s.bank?.name || '', 'text', 'maxlength="60" placeholder="жишээ нь Хаан банк"')}
+      ${f('s_acc', 'Дансны дугаар (IBAN бол бүтнээр)', s.bank?.acc || '', 'text', 'maxlength="40"')}
+      ${f('s_holder', 'Хүлээн авагчийн нэр', s.bank?.holder || '', 'text', 'maxlength="100"')}
+    </div></div>
     <div class="sec"><h3>Холбоо барих</h3><div class="grid2">
       ${f('s_phone', 'Утас', s.phone, 'text', 'maxlength="60"')}
       ${f('s_hours', 'Ажлын цаг', s.hours, 'text', 'maxlength="80"')}
@@ -849,7 +861,7 @@ function settingsPane(){
     const rates = Object.fromEntries(['CNY', 'KRW', 'EUR'].map(c => [c, n('s_r' + c)]));
     const used = Object.keys(rates).find(c => !rates[c] && products.some(p => curOf(p) === c));
     if (used){ toast(`${CUR[used][1]}аар үнэлсэн бараа байгаа тул ханшийг нь хоосон үлдээж болохгүй`); return; }
-    const data = {rates, rate:n('s_rate'), kg:n('s_kg'), feePct:n('s_fee'), dutyFree:n('s_duty'), local:n('s_local'), freeOver:n('s_free'),
+    const data = {bank:{name:$('s_bank').value.trim(), acc:$('s_acc').value.trim(), holder:$('s_holder').value.trim()}, rates, rate:n('s_rate'), kg:n('s_kg'), feePct:n('s_fee'), dutyFree:n('s_duty'), local:n('s_local'), freeOver:n('s_free'),
       eyebrow:$('s_eyebrow').value.trim(), heroTitle:$('s_title').value.trim(), heroText:$('s_text').value.trim(),
       phone:$('s_phone').value.trim(), hours:$('s_hours').value.trim(), facebook:$('s_fb').value.trim(), instagram:$('s_ig').value.trim(),
       calcLead:$('s_calcLead').value.trim(), shopNote:$('s_shopNote').value.trim(), footerText:$('s_footer').value.trim(),
