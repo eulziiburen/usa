@@ -545,7 +545,12 @@ let STEPS = [
 const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cost = (usd, kg) => Math.ceil((usd * RATE * (1 + FEE) + Math.max(.1, kg) * KG) / 100) * 100;
+const cost = (usd, kg) => Math.ceil((usd * RATE * (1 + FEE) + Math.max(.1, kg) * KG) / 100 - 1e-7) * 100;
+// Админд ₮, ¥, ₩, €-өөр оруулсан үнэ {cur, amt, amtOld}: ханшаар нь $ рүү бодно
+let RATES = {};
+const CUR = {MNT:'₮', CNY:'¥', KRW:'₩', EUR:'€'};
+const inUsd = (p, k, usd) => { const r = p.cur === 'MNT' ? 1 : +RATES[p.cur] || 0; return CUR[p.cur] && r && RATE ? (+p[k] || 0) * r / RATE : +usd || 0; };
+const srcPrice = p => p.cur === 'MNT' ? fmt(p.amt || 0) : CUR[p.cur] ? CUR[p.cur] + (+p.amt || 0).toLocaleString('en-US', {maximumFractionDigits:2}).replace(/,/g, ' ') : '$' + p.usd;
 // Бараанд админаас англи нэр, тайлбар (t_en, d_en) өгсөн бол англи хувилбарт түүнийг харуулна
 const loc = (p, k) => (window.EB_LANG === 'en' && p[k + '_en']) || p[k] || '';
 const prod = id => P.find(p => p.id === id) || st.custom[id];
@@ -575,7 +580,7 @@ function renderGrid(){
     const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy" data-ic="${esc(p.cat)}">` : (ICON[p.cat] || ICON.link);
     return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${esc(p.kg)} кг</small></div>
       <div class="body"><h3>${esc(loc(p, 't'))}</h3><p>${esc(loc(p, 'd'))}</p>
-      <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
+      <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">${srcPrice(p)} + карго</div></div>
       <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
   }).join('') : `<p class="empty">${words.length ? `"${esc(st.q.trim())}" олдсонгүй.` : 'Энэ ангилалд одоогоор бараа алга.'} <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
 }
@@ -804,7 +809,7 @@ document.addEventListener('eb:data', e => {
   const {s, products} = e.detail || {};
   const num = (v, d) => (typeof v === 'number' && isFinite(v) && v >= 0) ? v : d;
   if (s){
-    RATE = num(s.rate, RATE); KG = num(s.kg, KG); FEE = num(s.feePct, FEE * 100) / 100;
+    RATE = num(s.rate, RATE); RATES = s.rates || {}; KG = num(s.kg, KG); FEE = num(s.feePct, FEE * 100) / 100;
     DUTY_FREE = num(s.dutyFree, DUTY_FREE); LOCAL = num(s.local, LOCAL); FREE_OVER = num(s.freeOver, FREE_OVER);
     if (s.eyebrow) $('heroEyebrow').textContent = s.eyebrow;
     if (s.heroTitle) $('heroTitle').innerHTML = esc(s.heroTitle).replace(/–/g, "–\u2060").replace(/\*(.+?)\*/g, '<em>$1</em>');
@@ -815,7 +820,7 @@ document.addEventListener('eb:data', e => {
     applySite(s);
   }
   if (Array.isArray(products) && products.length){
-    P = products.filter(p => p.active !== false && p.t).map(p => ({...p, usd:+p.usd || 0, old:+p.old || 0, kg:+p.kg || 0, pop:+p.pop || 0}));
+    P = products.filter(p => p.active !== false && p.t).map(p => ({...p, usd:inUsd(p, 'amt', p.usd), old:inUsd(p, 'amtOld', p.old), kg:+p.kg || 0, pop:+p.pop || 0}));
   }
   fillNums();
   renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack($('tCode').value.trim());
