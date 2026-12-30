@@ -281,7 +281,7 @@ footer .soc a[href]:hover{background:var(--brand);color:#fff}
 form.co{display:grid;gap:10px;margin-top:6px}
 .pay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:15px}
 .pay .row{align-items:baseline;flex-wrap:wrap}.pay b{overflow-wrap:anywhere}.pay .linkbtn{margin-left:8px;min-height:28px}
-.order .pay{margin-top:8px;background:var(--soft)}.small.paid{color:light-dark(#137a45,#5fd598);font-weight:700}
+.due{display:grid;gap:8px;font-size:15px}.orders .due{background:var(--soft);border-radius:14px;padding:12px 14px}.small.paid{color:light-dark(#137a45,#5fd598);font-weight:700}
 .note{background:var(--soft);border-radius:16px;padding:20px;font-size:15px;margin-top:20px;display:grid;gap:8px}
 button:disabled{opacity:.6;cursor:default}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;z-index:50;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 12px 30px rgba(10,30,70,.3)}
@@ -559,9 +559,16 @@ const oldPriceOf = p => p.cur === 'MNT' ? Math.round(+p.amtOld || 0) : cost(p.ol
 const PAY = 'Банкны шилжүүлэг';
 let BANK = null;
 const payRow = (l, v, copy) => `<div class="row"><span class="small">${l}</span><span><b>${esc(v)}</b>${copy ? ` <button class="linkbtn" type="button" data-copy="${esc(copy)}">Хуулах</button>` : ''}</span></div>`;
-const payBox = (code, total) => BANK ? `<div class="pay">${BANK.name ? payRow('Банк', BANK.name) : ''}${payRow('Данс', BANK.acc, BANK.acc)}${BANK.holder ? payRow('Хүлээн авагч', BANK.holder) : ''}${payRow('Төлөх дүн', fmt(total), String(Math.round(total)))}${payRow('Гүйлгээний утга', code, code)}</div>` : '';
-// «Миний захиалгууд»: төлөөгүй шинэ захиалгад дансны мэдээллийг дахин харуулна
-window.EB_PAYBOX = (o, code) => o.paid === true ? '<span class="small paid">Төлбөр төлөгдсөн</span>' : (o.status || STEPS[0][0]) === STEPS[0][0] ? payBox(code, o.total || 0) : '';
+// Хэрэглэгч бүр төлбөрийн нэг кодтой: төлөөгүй бүх захиалгаа нэг гүйлгээгээр төлнө. Админ хуудас ижил дүрмээр боддог.
+let UID = '';
+const payCode = uid => 'EB' + String(uid).replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+const payBox = (code, total) => BANK ? `<div class="pay">${BANK.name ? payRow('Банк', BANK.name) : ''}${payRow('Данс', BANK.acc, BANK.acc)}${BANK.holder ? payRow('Хүлээн авагч', BANK.holder) : ''}${total ? payRow('Төлөх дүн', fmt(total), String(Math.round(total))) : ''}${code ? payRow('Гүйлгээний утга', code, code) : ''}</div>` : '';
+window.EB_ISDUE = o => o.paid !== true && (o.status || STEPS[0][0]) === STEPS[0][0];
+// «Миний захиалгууд»: төлөөгүй захиалгуудыг нэг код, нэг дүнгээр нэгтгэж харуулна
+window.EB_PAYDUE = (list, uid) => {
+  const due = list.filter(window.EB_ISDUE);
+  return BANK && due.length ? `<div class="due"><b>Төлөөгүй ${due.length} захиалга</b>${payBox(payCode(uid), due.reduce((s, o) => s + (o.total || 0), 0))}<span class="small">Бүгдийг нэг гүйлгээгээр төлж болно. Гүйлгээний утгад энэ кодыг заавал бичээрэй.</span></div>` : '';
+};
 let RATES = {};
 const CUR = {MNT:'₮', CNY:'¥', KRW:'₩', EUR:'€'};
 const inUsd = (p, k, usd) => { const r = p.cur === 'MNT' ? 1 : +RATES[p.cur] || 0; return CUR[p.cur] && r && RATE ? (+p[k] || 0) * r / RATE : +usd || 0; };
@@ -740,7 +747,7 @@ function renderCart(){
       <label>Нэр<input id="fName" required autocomplete="name" value="${val('fName')}"></label>
       <label>Утас<input id="fTel" type="tel" required autocomplete="tel" value="${val('fTel')}"></label>
       <label>Хаяг<input id="fAddr" required autocomplete="street-address" value="${val('fAddr')}"></label>
-      <p class="small">Төлбөрийг дансаар шилжүүлнэ. Дансны мэдээлэл захиалга баталгаажмагц гарна.</p>
+      ${BANK ? `<div class="due"><b>Төлбөр хүлээн авах данс</b>${payBox(UID ? payCode(UID) : '', 0)}<span class="small">Захиалгаа баталгаажуулсны дараа шилжүүлнэ үү.</span></div>` : '<p class="small">Төлбөрийг дансаар шилжүүлнэ. Дансны мэдээлэл захиалга баталгаажмагц гарна.</p>'}
       <button class="btn red" type="submit">Захиалга баталгаажуулах</button>
     </form>` : '';
 }
@@ -841,7 +848,7 @@ document.addEventListener('eb:data', e => {
   fillNums();
   renderCats(); renderGrid(); renderCalc(); renderCart(); renderTrack($('tCode').value.trim());
 });
-document.addEventListener('eb:user', e => { const u = e.detail; if (u && u.name && !st.form.fName){ st.form.fName = u.name; renderCart(); } });
+document.addEventListener('eb:user', e => { const u = e.detail, was = UID; UID = u ? u.uid : ''; const nm = u && u.name && !st.form.fName; if (nm) st.form.fName = u.name; if ((nm || was !== UID) && !$('lines').querySelector('.note')) renderCart(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && st.open) setOpen(false); });
 // Зураг ачаалагдахгүй бол ангиллын дүрсийг харуулна
 $('grid').addEventListener('error', e => { if (e.target.dataset?.ic != null) e.target.outerHTML = ICON[e.target.dataset.ic] || ICON.link; }, true);
@@ -897,7 +904,7 @@ document.addEventListener('eb:orderres', e => {
     return;
   }
   $('tCode').value = r.code; track();
-  $('lines').innerHTML = `<div class="note"><h3>Захиалга #${esc(r.code)} бүртгэгдлээ</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(pay)}</p>${BANK ? `<h3>Одоо дансаар төлнө үү</h3>${payBox(r.code, T.total)}<p class="small">Гүйлгээний утгад захиалгын дугаараа заавал бичээрэй. Энэ мэдээллийг бүртгэлийнхээ «Миний захиалгууд» хэсгээс дахин харж болно.</p>` : '<p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдсан, явцыг дугаараар нь «Ачаа хянах» хэсгээс харна.</p>'}</div>`;
+  $('lines').innerHTML = `<div class="note"><h3>Захиалга #${esc(r.code)} бүртгэгдлээ</h3><p>${T.qty} бараа · нийт <strong>${fmt(T.total)}</strong> · ${esc(pay)}</p>${BANK ? `<h3>Одоо дансаар төлнө үү</h3>${r.due.length > 1 ? `<p>Төлөөгүй ${r.due.length} захиалгыг тань нэг кодоор нэгтгэлээ:</p><p class="small">${r.due.map(d => '#' + esc(d.code) + ' – ' + fmt(d.total)).join(', ')}</p>` : ''}${payBox(payCode(r.uid), r.due.reduce((s, d) => s + d.total, 0))}<p class="small">Гүйлгээний утгад энэ кодыг заавал бичээрэй. Энэ мэдээллийг бүртгэлийнхээ «Миний захиалгууд» хэсгээс дахин харж болно.</p>` : '<p class="small">Энэ бол жишээ дэлгүүр: төлбөр авагдаагүй. Захиалга таны бүртгэлийн «Миний захиалгууд» хэсэгт хадгалагдсан, явцыг дугаараар нь «Ачаа хянах» хэсгээс харна.</p>'}</div>`;
   $('dfoot').innerHTML = '<button class="btn" type="button" id="closeCart">Дэлгүүр рүү буцах</button>';
   st.cart = {}; st.custom = {}; st.form = {}; save(); $('count').textContent = 0; renderGrid(); snap();
 });
@@ -1040,9 +1047,9 @@ async function loadOrders(){
     const q = fb.query(fb.collection(fb.db, 'orders'), fb.where('uid', '==', user.uid));
     const snap = await fb.getDocs(q);
     const list = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    box.innerHTML = list.length ? list.map(o => `<div class="order"><strong><span>#${esc(o.id.slice(0, 6).toUpperCase())}</span><span>${fmt(o.total || 0)}</span></strong>
+    box.innerHTML = list.length ? (window.EB_PAYDUE?.(list, user.uid) || '') + list.map(o => `<div class="order"><strong><span>#${esc(o.id.slice(0, 6).toUpperCase())}</span><span>${fmt(o.total || 0)}</span></strong>
       <span class="small">${o.createdAt ? new Date(o.createdAt.seconds * 1000).toLocaleDateString('mn-MN') : ''} · ${o.qty || 0} бараа · ${esc(o.status || 'Захиалга авсан')}${o.trk ? ' · Ачаа: ' + esc(o.trk) : ''}</span>
-      <span class="small">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join(', ')}</span>${window.EB_PAYBOX?.(o, o.id.slice(0, 6).toUpperCase()) || ''}</div>`).join('')
+      <span class="small">${(o.items || []).map(i => esc(i.t) + ' ×' + i.qty).join(', ')}</span>${o.paid === true ? '<span class="small paid">Төлбөр төлөгдсөн</span>' : ''}</div>`).join('')
       : '<p class="small">Одоогоор захиалга алга.</p>';
   } catch(err){ box.innerHTML = `<p class="aerr">Захиалга ачаалж чадсангүй (${esc(err.code || err.message)}).</p>`; }
 }
@@ -1068,7 +1075,13 @@ document.addEventListener('eb:order', async e => {
   try {
     const status = e.detail.status || 'Захиалга авсан';
     const ref = await fb.addDoc(fb.collection(fb.db, 'orders'), {...e.detail, uid:user.uid, email:user.email, status, hist:[{s:status, at:Date.now()}], createdAt:fb.serverTimestamp()});
-    send({ok:true, code:ref.id.slice(0, 6).toUpperCase()});
+    // Өмнөх төлөөгүй захиалгуудтай нь нэгтгэж нэг дүн гаргана (уншиж чадахгүй бол зөвхөн энэ захиалга)
+    const short = id => id.slice(0, 6).toUpperCase();
+    const older = await Promise.race([
+      fb.getDocs(fb.query(fb.collection(fb.db, 'orders'), fb.where('uid', '==', user.uid))).then(s => s.docs.filter(d => d.id !== ref.id && window.EB_ISDUE(d.data())).map(d => ({code:short(d.id), total:d.data().total || 0}))),
+      new Promise(r => setTimeout(r, 4000, []))
+    ]).catch(() => []);
+    send({ok:true, code:short(ref.id), uid:user.uid, due:[...older, {code:short(ref.id), total:e.detail.total}]});
     saveUser({...(e.detail.tel ? {tel:e.detail.tel} : {}), ...(e.detail.addr ? {addr:e.detail.addr} : {}), ...(e.detail.name && !user.displayName ? {name:e.detail.name} : {})});
   } catch(err){ console.error(err); send({err:'error'}); }
 });

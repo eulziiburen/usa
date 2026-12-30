@@ -38,7 +38,8 @@ const D = {
   'Америкаас захиалга, карго, хүргэлт.':'Orders, cargo and delivery from the USA.','Утас:':'Phone:',
   'Зөвхөн дансаар шилжүүлнэ. Захиалга өгсний дараа дансны дугаар, төлөх дүн, гүйлгээний утга гарна. Жингийн зөрүү гарвал хүлээн авахдаа төлнө.':'By bank transfer only. After you place an order you will see the account number, amount and transfer reference. Any weight difference is paid on delivery.',
   'Төлбөрийг дансаар шилжүүлнэ. Дансны мэдээлэл захиалга баталгаажмагц гарна.':'Payment is by bank transfer. Account details appear once the order is placed.','Одоо дансаар төлнө үү':'Please pay by bank transfer',
-  'Гүйлгээний утгад захиалгын дугаараа заавал бичээрэй. Энэ мэдээллийг бүртгэлийнхээ «Миний захиалгууд» хэсгээс дахин харж болно.':'Be sure to put your order number in the transfer reference. You can see these details again under “My orders” in your account.',
+  'Төлбөр хүлээн авах данс':'Bank account for payment','Захиалгаа баталгаажуулсны дараа шилжүүлнэ үү.':'Please transfer after placing your order.','Бүгдийг нэг гүйлгээгээр төлж болно. Гүйлгээний утгад энэ кодыг заавал бичээрэй.':'You can pay for all of them in one transfer. Be sure to put this code in the transfer reference.',
+  'Гүйлгээний утгад энэ кодыг заавал бичээрэй. Энэ мэдээллийг бүртгэлийнхээ «Миний захиалгууд» хэсгээс дахин харж болно.':'Be sure to put this code in the transfer reference. You can see these details again under “My orders” in your account.',
   'Банк':'Bank','Данс':'Account','Хүлээн авагч':'Recipient','Төлөх дүн':'Amount','Гүйлгээний утга':'Transfer reference','Хуулах':'Copy','Хуулсан':'Copied','Хуулж чадсангүй':'Could not copy','Төлбөр төлөгдсөн':'Paid',
   'Хаан банк':'Khan Bank','Голомт банк':'Golomt Bank','Худалдаа хөгжлийн банк':'Trade and Development Bank','Төрийн банк':'State Bank','Хас банк':'XacBank',
   'Таны сагс':'Your cart','Сагс хоосон байна.':'Your cart is empty.','Хасах':'Decrease','Нэмэх':'Increase','Устгах':'Remove','Бараа + карго':'Items + cargo','УБ доторх хүргэлт':'Delivery in Ulaanbaatar','Үнэгүй':'Free',
@@ -58,6 +59,8 @@ const D = {
 };
 const pcs = n => `${n} item${n === '1' ? '' : 's'}`;
 const R = [
+  [/^Төлөөгүй (\d+) захиалга$/, (m, a) => `${a} unpaid order${a === '1' ? '' : 's'}`],
+  [/^Төлөөгүй (\d+) захиалгыг тань нэг кодоор нэгтгэлээ:$/, (m, a) => `Your ${a} unpaid orders are combined under one code:`],
   [/^([\d.]+) кг$/, (m, a) => `${a} kg`],
   [/^([^А-Яа-я]+) \+ карго$/, (m, a) => `${a} + cargo`],
   [/^"(.*)" олдсонгүй\.$/, (m, a) => `No results for "${a}".`],
