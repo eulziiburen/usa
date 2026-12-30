@@ -16,6 +16,14 @@
 <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#090f1d">
 <meta name="claude:search" content="АНУ-аас бараа захиалж Монголд хүргэдэг онлайн дэлгүүр. Электрон бараа, хувцас, гутал, витамин, гоо сайхан, хүүхдийн барааг ангиллаар үзэж сагсална; дурын линкээр захиалах үнийн тооцоолуур, ачааны хяналттай. Цагаан дэвсгэр, хар хөх, улаан өнгөтэй, ачааны онгоцны зурагтай карго дэлгүүр.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
+<script>
+// Хэл: ?lang=en|mn, эсвэл өмнө сонгосон хэл. Орчуулга нь i18n.js дотор.
+{ let l = new URLSearchParams(location.search).get('lang');
+  try { if (l === 'en' || l === 'mn') localStorage.setItem('eb-lang', l); else l = localStorage.getItem('eb-lang'); } catch(e){}
+  window.EB_LANG = l === 'en' ? 'en' : 'mn';
+  const h = document.documentElement; h.lang = window.EB_LANG;
+  if (l === 'en'){ h.style.visibility = 'hidden'; setTimeout(() => h.style.visibility = '', 2000); } }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
@@ -78,9 +86,14 @@ nav a:hover{background:var(--soft);color:var(--brand)}
 .acct{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-weight:700;transition:border-color .15s,color .15s}
 .acct:hover{border-color:var(--brand);color:var(--brand)}
 .acct svg{width:20px;height:20px}
+.acct.lang{padding:0 13px}
 .acct.in{padding-left:6px}
 .av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;text-transform:uppercase}
-@media(max-width:520px){.acct .lbl{display:none}.acct{padding:0 12px}.acct.in{padding:0 6px}}
+@media(max-width:520px){.acct .lbl{display:none}.acct{padding:0 12px}.acct.in{padding:0 6px}
+  header .wrap{column-gap:6px}.hbtns{gap:5px}.acct.lang{padding:0 8px;font-size:14px}nav a{flex:none;padding-inline:10px}.acct{padding:0 10px}
+  header .logo{gap:7px}header .logo .mark{width:30px;height:30px}header .wn{font-size:18px}
+  .cartbtn{padding:0 7px 0 11px;gap:6px}.cartbtn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .facts strong{font-size:18px!important;white-space:nowrap}}
 
 /* Auth dialog */
 dialog.auth{border:0;border-radius:24px;padding:0;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
@@ -301,8 +314,9 @@ button:disabled{opacity:.6;cursor:default}
       <a href="#faq">Асуулт</a>
     </nav>
     <div class="hbtns">
+    <button class="acct lang" id="langBtn" type="button">EN</button>
     <button class="acct" id="acctBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Нэвтрэх</span></button>
-    <button class="cartbtn" id="openCart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>Сагс <b id="count">0</b></button>
+    <button class="cartbtn" id="openCart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="lbl">Сагс</span> <b id="count">0</b></button>
     </div>
   </div>
 </header>
@@ -467,6 +481,7 @@ button:disabled{opacity:.6;cursor:default}
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="i18n.js"></script>
 <script>
 {
 // Анхны утгууд — админ хэсгээс (Firestore: config/site) өөрчлөгдөнө
@@ -531,6 +546,8 @@ const $ = id => document.getElementById(id);
 const fmt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cost = (usd, kg) => Math.ceil((usd * RATE * (1 + FEE) + Math.max(.1, kg) * KG) / 100) * 100;
+// Бараанд админаас англи нэр, тайлбар (t_en, d_en) өгсөн бол англи хувилбарт түүнийг харуулна
+const loc = (p, k) => (window.EB_LANG === 'en' && p[k + '_en']) || p[k] || '';
 const prod = id => P.find(p => p.id === id) || st.custom[id];
 
 let st = {cat:'all', q:'', sort:'pop', cart:{}, custom:{}, open:false, form:{}, calc:{}};
@@ -550,14 +567,14 @@ function renderGrid(){
   // Хайлт: барааны нэр, тайлбар, ангиллын нэрээр; хэд хэдэн үг бол бүгд таарах ёстой
   const words = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const catName = id => (CATS.find(c => c.id === id) || {}).name || '';
-  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat)].join(' ').toLowerCase())));
+  const list = P.filter(p => (st.cat === 'all' || p.cat === st.cat) && (!words.length || (h => words.every(w => h.includes(w)))([p.t, p.d, catName(p.cat), p.t_en, p.d_en, ...(window.EB_LANG === 'en' ? [p.t, p.d, catName(p.cat)].map(window.EB_TR) : [])].join(' ').toLowerCase())));
   list.sort({pop:(a,b)=>b.pop-a.pop, lo:(a,b)=>cost(a.usd,a.kg)-cost(b.usd,b.kg), hi:(a,b)=>cost(b.usd,b.kg)-cost(a.usd,a.kg)}[st.sort]);
   $('shopTitle').textContent = st.cat === 'all' ? 'Бэлэн бараа' : (CATS.find(c => c.id === st.cat) || {name:'Бэлэн бараа'}).name;
   $('grid').innerHTML = list.length ? list.map(p => {
     const inC = st.cart[p.id];
     const pic = /^https?:\/\//i.test(p.img || '') ? `<img src="${esc(p.img)}" alt="" loading="lazy" data-ic="${esc(p.cat)}">` : (ICON[p.cat] || ICON.link);
     return `<article class="card"><div class="pic" style="--tint:${TINT[p.cat] || '#5aa0e6'}">${pic}${p.old > p.usd ? `<em>-${Math.round((1 - p.usd / p.old) * 100)}%</em>` : ''}<small>${esc(p.kg)} кг</small></div>
-      <div class="body"><h3>${esc(p.t)}</h3><p>${esc(p.d || '')}</p>
+      <div class="body"><h3>${esc(loc(p, 't'))}</h3><p>${esc(loc(p, 'd'))}</p>
       <div class="buy"><div><div class="price">${p.old > p.usd ? `<s>${fmt(cost(p.old, p.kg))}</s>` : ''}${fmt(cost(p.usd, p.kg))}</div><div class="usd">$${p.usd} + карго</div></div>
       <button class="add${inC ? ' in' : ''}" type="button" data-add="${p.id}">${inC ? CHECK + 'Сагсанд' : PLUS + 'Сагслах'}</button></div></div></article>`;
   }).join('') : `<p class="empty">${words.length ? `"${esc(st.q.trim())}" олдсонгүй.` : 'Энэ ангилалд одоогоор бараа алга.'} <a href="#calc">Линкээр захиалах</a> хэсгийг ашиглаарай.</p>`;
@@ -688,7 +705,7 @@ function renderCart(){
   $('lines').innerHTML = T.ids.length ? T.ids.map(id => {
     const p = prod(id), price = p.mnt || cost(p.usd, p.kg);
     return `<div class="line"><div class="sw">${ICON[p.cat] || ICON.link}</div>
-      <div><strong>${esc(p.t)}</strong><div class="small">${fmt(price)} × ${st.cart[id]}</div>
+      <div><strong>${esc(loc(p, 't'))}</strong><div class="small">${fmt(price)} × ${st.cart[id]}</div>
       <div class="qty"><button type="button" data-dec="${id}" aria-label="Хасах">−</button><span>${st.cart[id]}</span><button type="button" data-inc="${id}" aria-label="Нэмэх">+</button></div></div>
       <button class="x" type="button" data-rm="${id}" aria-label="Устгах">×</button></div>`;
   }).join('') : '<p class="empty">Сагс хоосон байна.</p>';
@@ -703,7 +720,7 @@ function renderCart(){
       <label>Нэр<input id="fName" required autocomplete="name" value="${val('fName')}"></label>
       <label>Утас<input id="fTel" type="tel" required autocomplete="tel" value="${val('fTel')}"></label>
       <label>Хаяг<input id="fAddr" required autocomplete="street-address" value="${val('fAddr')}"></label>
-      <label>Төлбөр<select id="fPay">${['QPay','Банкны шилжүүлэг','Карт'].map(o => `<option${f.fPay === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
+      <label>Төлбөр<select id="fPay">${['QPay','Банкны шилжүүлэг','Карт'].map(o => `<option value="${o}"${f.fPay === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>
       <button class="btn red" type="submit">Захиалга баталгаажуулах</button>
     </form>` : '';
 }
@@ -1055,7 +1072,7 @@ async function init(){
     const [app, auth, fs] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
     const a = app.initializeApp(firebaseConfig);
     fb = {...auth, ...fs, auth: auth.getAuth(a), db: fs.getFirestore(a)};
-    fb.auth.languageCode = 'mn';
+    fb.auth.languageCode = window.EB_LANG || 'mn';
     window.EB_LIVE = true;
     auth.onAuthStateChanged(fb.auth, u => { user = u; renderBtn(); announce(); if (dlg.open) render(); if (u) saveUser(); });
     loadData();
