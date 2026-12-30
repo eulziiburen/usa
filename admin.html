@@ -795,6 +795,8 @@ function settingsPane(){
     <div class="sec"><h3>Холбоо барих</h3><div class="grid2">
       ${f('s_phone', 'Утас', s.phone, 'text', 'maxlength="60"')}
       ${f('s_hours', 'Ажлын цаг', s.hours, 'text', 'maxlength="80"')}
+      ${f('s_fb', 'Facebook хуудасны линк', s.facebook || '', 'text', 'maxlength="200" placeholder="https://www.facebook.com/..."')}
+      ${f('s_ig', 'Instagram хуудасны линк', s.instagram || '', 'text', 'maxlength="200" placeholder="https://www.instagram.com/..."')}
     </div></div>
     <div class="sec"><div class="bar" style="margin:0"><h3>Түгээмэл асуулт</h3><button class="btn ghost sm" type="button" id="faqAdd">+ Асуулт нэмэх</button></div><div id="faqs" style="display:grid;gap:10px"></div></div>
     <div class="savebar"><button class="btn ghost" type="button" id="sReset">Буцаах</button><button class="btn red" type="submit">Хадгалах</button></div>
@@ -823,7 +825,7 @@ function settingsPane(){
     if (typeof L === 'string'){ toast(L); return; }
     const data = {rate:n('s_rate'), kg:n('s_kg'), feePct:n('s_fee'), dutyFree:n('s_duty'), local:n('s_local'), freeOver:n('s_free'),
       eyebrow:$('s_eyebrow').value.trim(), heroTitle:$('s_title').value.trim(), heroText:$('s_text').value.trim(),
-      phone:$('s_phone').value.trim(), hours:$('s_hours').value.trim(),
+      phone:$('s_phone').value.trim(), hours:$('s_hours').value.trim(), facebook:$('s_fb').value.trim(), instagram:$('s_ig').value.trim(),
       calcLead:$('s_calcLead').value.trim(), shopNote:$('s_shopNote').value.trim(), footerText:$('s_footer').value.trim(),
       ...L,
       faq:faq.map(x => ({q:x.q.trim(), a:x.a.trim()})).filter(x => x.q), updatedAt:fb.serverTimestamp()};
