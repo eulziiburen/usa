@@ -249,7 +249,7 @@ details p{padding:0 20px 18px;color:var(--grey)}
 
 /* Footer */
 footer{background:#081b3a;color:#fff}
-footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
 footer h4{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
 footer p,footer a{display:block;margin:6px 0;opacity:.85;text-decoration:none}
 footer a:hover{opacity:1;color:#7fb2ff}
@@ -279,6 +279,7 @@ footer .soc a[href]:hover{background:var(--brand);color:#fff}
 .row{display:flex;justify-content:space-between;gap:12px}
 .row.total{font-size:20px;font-weight:800}
 form.co{display:grid;gap:10px;margin-top:6px}
+form.co label.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:400;color:var(--ink)}form.co label.agree input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0;accent-color:var(--brand)}.agree a{color:var(--brand)}
 .pay{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:15px}
 .pay .row{align-items:baseline;flex-wrap:wrap}.pay b{overflow-wrap:anywhere}.pay .linkbtn{margin-left:8px;min-height:28px}
 .due{display:grid;gap:8px;font-size:15px}.orders .due{background:var(--soft);border-radius:14px;padding:12px 14px}.small.paid{color:light-dark(#137a45,#5fd598);font-weight:700}
@@ -464,6 +465,7 @@ button:disabled{opacity:.6;cursor:default}
   <div class="wrap">
     <div><a class="logo" href="#top" aria-label="EasyBox нүүр"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="currentColor"/><path d="M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z" fill="#fff"/><circle cx="20" cy="17.5" r="4" fill="currentColor"/></svg><span class="wm"><span class="wn"><b>Easy</b>Box</span></span></a><p id="footerText">Америкаас захиалга, карго, хүргэлт.</p></div>
     <div><h4>Цэс</h4><a href="#shop">Дэлгүүр</a><a href="#calc">Линкээр захиалах</a><a href="#track">Ачаа хянах</a><a href="#faq">Асуулт</a><a href="/admin.easy">Админ</a></div>
+    <div><h4>Журам</h4><a href="policy.html#terms">Үйлчилгээний нөхцөл</a><a href="policy.html#payment">Төлбөрийн журам</a><a href="policy.html#delivery">Хүргэлтийн журам</a><a href="policy.html#returns">Цуцлалт, буцаалтын журам</a><a href="policy.html#prohibited">Хориотой бараа</a><a href="policy.html#privacy">Нууцлалын бодлого</a></div>
     <div><h4>Холбоо барих</h4><p id="sPhone">Утас: 555-0123 (жишээ)</p><p id="sHours">Даваа–Бямба 10:00–19:00</p>
       <div class="soc">
         <a id="sFb" role="link" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 22v-8.5h2.9l.5-3.5H14V7.8c0-1 .4-1.8 1.9-1.8h1.7V2.9C17.1 2.8 16.2 2.7 15.2 2.7c-2.9 0-4.7 1.7-4.7 4.8V10H7.5v3.5h3V22z"/></svg></a>
@@ -748,6 +750,7 @@ function renderCart(){
       <label>Утас<input id="fTel" type="tel" required autocomplete="tel" value="${val('fTel')}"></label>
       <label>Хаяг<input id="fAddr" required autocomplete="street-address" value="${val('fAddr')}"></label>
       ${BANK ? `<div class="due"><b>Төлбөр хүлээн авах данс</b>${payBox(UID ? payCode(UID) : '', 0)}<span class="small">Захиалгаа баталгаажуулсны дараа шилжүүлнэ үү.</span></div>` : '<p class="small">Төлбөрийг дансаар шилжүүлнэ. Дансны мэдээлэл захиалга баталгаажмагц гарна.</p>'}
+      <label class="agree"><input id="fAgree" type="checkbox" required${f.fAgree ? ' checked' : ''}><span><a href="policy.html#terms" target="_blank">Үйлчилгээний нөхцөл</a>, <a href="policy.html#returns" target="_blank">буцаалтын журам</a>, <a href="policy.html#privacy" target="_blank">нууцлалын бодлогыг</a> <span>уншиж, зөвшөөрсөн.</span></span></label>
       <button class="btn red" type="submit">Захиалга баталгаажуулах</button>
     </form>` : '';
 }
@@ -879,7 +882,7 @@ $('calcForm').addEventListener('submit', e => {
   L = {key:'', mem:{}, autoShip:true, info:null, t:0}; renderLinfo(null); renderCalc();
   save(); renderCart(); bump(); setOpen(true); snap();
 });
-$('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.value; snap(); } });
+$('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; snap(); } });
 // Захиалга хадгалагдсан нь батлагдсаны дараа л сагсыг цэвэрлэнэ
 let sending = null;
 $('dfoot').addEventListener('submit', e => {
@@ -892,7 +895,7 @@ $('dfoot').addEventListener('submit', e => {
   sending = {T, pay:PAY};
   const btn = $('co').querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'Илгээж байна…';
   document.dispatchEvent(new CustomEvent('eb:order', {detail:{items, sub:T.sub, del:T.del, total:T.total, qty:T.qty, status:STEPS[0][0],
-    name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:PAY}}));
+    name:$('fName').value.trim(), tel:$('fTel').value.trim(), addr:$('fAddr').value.trim(), pay:PAY, agreedAt:Date.now()}}));
 });
 document.addEventListener('eb:orderres', e => {
   if (!sending) return;
@@ -1014,7 +1017,7 @@ function render(){
       <p class="aerr" id="aErr"></p>
       <button class="btn red" type="submit" id="aSubmit">${up ? 'Бүртгүүлэх' : 'Нэвтрэх'}</button>
     </form>
-    ${up ? '' : '<button class="linkbtn" type="button" id="forgot">Нууц үгээ мартсан уу?</button>'}`;
+    ${up ? '<p class="small"><span>Бүртгүүлэхээсээ өмнө танилцана уу:</span> <a href="policy.html#terms" target="_blank">Үйлчилгээний нөхцөл</a>, <a href="policy.html#privacy" target="_blank">Нууцлалын бодлого</a></p>' : '<button class="linkbtn" type="button" id="forgot">Нууц үгээ мартсан уу?</button>'}`;
   body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
   if (!up) $('forgot').onclick = () => { mode = 'reset'; render(); };
   $('gBtn').onclick = async () => {

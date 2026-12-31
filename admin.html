@@ -185,6 +185,7 @@ code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13px}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="firebase-config.js"></script>
+<script src="policies.js"></script>
 <script type="module">
 const cfg = window.FIREBASE_CONFIG || {};
 const CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -339,11 +340,11 @@ async function loadAll(){
 }
 
 function shell(){
-  const T = [['orders','Захиалга'],['products','Бараа'],['users','Хэрэглэгчид'],['bank', settings.bank?.acc ? 'Данс' : 'Данс (оруулаагүй)'],['settings','Тохиргоо'],['admins','Админууд']];
+  const T = [['orders','Захиалга'],['products','Бараа'],['users','Хэрэглэгчид'],['bank', settings.bank?.acc ? 'Данс' : 'Данс (оруулаагүй)'],['policies','Журам'],['settings','Тохиргоо'],['admins','Админууд']];
   const cnt = {orders:orders.length, products:products.length, admins:admins.length, users:users.length};
   $('app').innerHTML = `<div class="tabs" role="tablist">${T.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${tab === k}">${n}${k in cnt && !(k === 'admins' && adminsErr) && !(k === 'users' && usersErr) ? ` (${cnt[k]})` : ''}</button>`).join('')}</div><div id="pane"></div>`;
   $('app').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; shell(); });
-  ({orders:ordersPane, products:productsPane, users:usersPane, bank:bankPane, settings:settingsPane, admins:adminsPane})[tab]();
+  ({orders:ordersPane, products:productsPane, users:usersPane, bank:bankPane, policies:policiesPane, settings:settingsPane, admins:adminsPane})[tab]();
 }
 
 /* ---------- Захиалга ---------- */
@@ -366,6 +367,40 @@ function bankPane(){
     if (!confirm(`Захиалагчид энэ данс руу мөнгө шилжүүлнэ. Зөв үү?\n\n${bank.name}\n${bank.acc}\n${bank.holder}`)) return;
     try { await fb.setDoc(fb.doc(fb.db, 'config', 'site'), {bank, updatedAt:fb.serverTimestamp()}, {merge:true}); settings = {...settings, bank}; toast('Данс хадгалагдлаа'); shell(); }
     catch(err){ $('b_err').textContent = 'Хадгалж чадсангүй: ' + errText(err); }
+  };
+}
+
+/* ---------- Журам (config/policies; анхны текст нь policies.js) ---------- */
+async function policiesPane(){
+  const pane = $('pane'), DEF = window.EB_POLICIES;
+  pane.innerHTML = '<p class="small">Ачаалж байна…</p>';
+  let d;
+  try { const s = await fb.getDoc(fb.doc(fb.db, 'config', 'policies')); d = s.exists() ? s.data() : {}; }
+  catch(err){ if (pane.isConnected) pane.innerHTML = `<p class="err">Журам ачаалж чадсангүй: ${esc(errText(err))}</p>`; return; }
+  if (!pane.isConnected) return;
+  const co = d.co || {}, items = d.items || {};
+  const f = (k, label, max) => `<label>${label}<input id="c_${k}" maxlength="${max}" value="${esc(co[k] || '')}"></label>`;
+  pane.innerHTML = `<form class="card form" id="polform">
+    <div class="sec"><h3>Үйлчилгээ үзүүлэгч</h3><p class="hint">Журам бүрийн доор харагдана. Хоосон талбар гарахгүй. Утас, ажлын цагийг Тохиргоо табаас авна.</p><div class="grid2">
+      ${f('name', 'Компани эсвэл хувь хүний нэр', 120)}${f('reg', 'Улсын бүртгэлийн дугаар', 40)}${f('addr', 'Хаяг', 200)}${f('email', 'Имэйл', 120)}
+    </div></div>
+    <div class="sec"><h3>Журмууд</h3><p class="hint">Мөрийн эхэнд <code>## </code> бичвэл дэд гарчиг, <code>- </code> бичвэл жагсаалт болно. <code>{kg}</code>, <code>{fee}</code>, <code>{local}</code>, <code>{free}</code>, <code>{duty}</code> нь Тохиргооны карго, шимтгэл, хүргэлт, үнэгүй хүргэлтийн дүн, гаалийн хязгаараар; <code>{name}</code> нь дээрх нэрээр солигдоно.</p>
+      ${DEF.map(p => `<label>${esc(p.t)}<textarea id="pol_${p.id}" required maxlength="20000" style="min-height:260px">${esc(items[p.id]?.body ?? p.body)}</textarea></label>
+      <div class="tools"><a class="btn ghost sm" href="policy.html#${p.id}" target="_blank">Сайт дээр харах</a><button class="btn ghost sm" type="button" data-poldef="${p.id}">Анхны текстийг сэргээх</button></div>`).join('')}
+    </div>
+    <p class="err" id="pol_err"></p>
+    <div class="savebar"><button class="btn red" type="submit">Хадгалах</button></div>
+  </form>`;
+  pane.querySelectorAll('[data-poldef]').forEach(b => b.onclick = () => {
+    if (confirm('Энэ журмын текстийг анхны хувилбараар солих уу? Хадгалах товч дарж байж сайтад гарна.')) $('pol_' + b.dataset.poldef).value = DEF.find(p => p.id === b.dataset.poldef).body;
+  });
+  $('polform').onsubmit = async e => {
+    e.preventDefault(); $('pol_err').textContent = '';
+    const next = {};
+    DEF.forEach(p => { const body = $('pol_' + p.id).value.trim(); if (body !== p.body.trim()) next[p.id] = {body}; });
+    const c = Object.fromEntries(['name', 'reg', 'addr', 'email'].map(k => [k, $('c_' + k).value.trim()]));
+    try { await fb.setDoc(fb.doc(fb.db, 'config', 'policies'), {co:c, items:next, updatedAt:fb.serverTimestamp()}); toast('Журам хадгалагдлаа'); }
+    catch(err){ $('pol_err').textContent = 'Хадгалж чадсангүй: ' + errText(err); }
   };
 }
 

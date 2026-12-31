@@ -5,6 +5,9 @@
 const D = {
   'EasyBox — Америкаас бараа захиалга, карго, хүргэлт':'EasyBox — Shop from the USA, shipped to Mongolia',
   'Дэлгүүр':'Shop','Линкээр захиалах':'Order by link','Ачаа хянах':'Track order','Асуулт':'FAQ','Админ':'Admin','Цэс':'Menu','Холбоо барих':'Contact',
+  'Журам':'Policies','Журмууд':'Policies','EasyBox — Журам, нөхцөл':'EasyBox — Policies and terms','Үйлчилгээний нөхцөл':'Terms of service','Төлбөрийн журам':'Payment policy','Хүргэлтийн журам':'Delivery policy','Цуцлалт, буцаалтын журам':'Cancellations and returns','Хориотой бараа':'Prohibited items','Нууцлалын бодлого':'Privacy policy',
+  'буцаалтын журам':'returns policy','нууцлалын бодлогыг':'privacy policy','уншиж, зөвшөөрсөн.':': I have read and agree.','Бүртгүүлэхээсээ өмнө танилцана уу:':'Please read before signing up:',
+  'Үйлчилгээ үзүүлэгч':'Service provider','Улсын бүртгэлийн дугаар':'Registration number','Ажлын цаг':'Opening hours',
   'Нэвтрэх':'Sign in','Сагс':'Cart','EasyBox нүүр':'EasyBox home','Үндсэн цэс':'Main menu','Хаах':'Close',
   'АНУ → Улаанбаатар · агаарын карго':'USA → Ulaanbaatar · air cargo',
   'Америкийн барааг':'American goods in','Улаанбаатарт':'Ulaanbaatar','7–14 хоногт':'within 7–14 days',

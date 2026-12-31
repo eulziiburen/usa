@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EasyBox — Журам, нөхцөл</title>
+<meta name="description" content="EasyBox-ийн үйлчилгээний нөхцөл, төлбөр, хүргэлт, буцаалт, хориотой бараа, нууцлалын бодлого.">
+<link rel="canonical" href="https://www.easybox.mn/policy.html">
+<script>
+{ let l = new URLSearchParams(location.search).get('lang');
+  try { if (l === 'en' || l === 'mn') localStorage.setItem('eb-lang', l); else l = localStorage.getItem('eb-lang'); } catch(e){}
+  window.EB_LANG = l === 'en' ? 'en' : 'mn'; document.documentElement.lang = window.EB_LANG; }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#090f1d);--card:light-dark(#fff,#101a2e);--ink:light-dark(#0b1220,#eef2f8);--brand:light-dark(#1d6fe0,#7fb2ff);--grey:light-dark(#5c6677,#9aa4b5);--line:light-dark(#e3e8f0,#1f2b42);--soft:light-dark(#edf2fa,#15213a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Archivo,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:68px}
+.logo{font-size:24px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;color:var(--brand);text-decoration:none;margin-right:auto}
+.back{color:var(--ink);font-weight:600}
+#langBtn{font:inherit;font-weight:700;color:inherit;background:var(--soft);border:0;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;padding-block:40px 72px;align-items:start}
+nav{display:grid;gap:4px;position:sticky;top:20px}
+nav a{color:inherit;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:600}
+nav a:hover{background:var(--soft)}
+nav a[aria-current]{background:var(--soft);color:var(--brand)}
+article{max-width:70ch;overflow-wrap:break-word}
+h1{font-size:clamp(28px,4vw,40px);font-stretch:112%;font-weight:800;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;line-height:1.3;margin:32px 0 8px}
+p{margin:0 0 12px}ul{margin:0 0 12px;padding-left:22px}li{margin:6px 0}
+.small{font-size:14px;color:var(--grey)}
+.contact{margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+.contact h2{margin-top:0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding-top:24px}nav{position:static}}
+@media print{header,nav{display:none}main{display:block}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/" aria-label="EasyBox нүүр">EasyBox</a><a class="back" href="/">Дэлгүүр рүү буцах</a><button id="langBtn" type="button">EN</button></div></header>
+<main class="wrap">
+  <nav id="nav" aria-label="Журмууд"></nav>
+  <article id="doc"></article>
+</main>
+<script src="policies.js"></script>
+<script src="i18n.js"></script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mnt = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ') + '₮';
+let list = window.EB_POLICIES, co = {}, site = {}, updated = null;
+const num = (k, d) => typeof site[k] === 'number' && isFinite(site[k]) && site[k] >= 0 ? site[k] : d;
+const fill = s => { const v = {name:co.name || 'EasyBox', kg:mnt(num('kg', 9900)), fee:num('feePct', 8), local:mnt(num('local', 5000)), free:mnt(num('freeOver', 100000)), duty:'$' + num('dutyFree', 200)};
+  return s.replace(/\{(\w+)\}/g, (m, k) => k in v ? v[k] : m); };
+function md(src){
+  let out = '', ul = false;
+  const end = () => { if (ul){ out += '</ul>'; ul = false; } };
+  for (const raw of fill(src).split('\n')){
+    const l = raw.trim();
+    if (!l){ end(); continue; }
+    if (l.startsWith('- ')){ if (!ul){ out += '<ul>'; ul = true; } out += `<li>${esc(l.slice(2))}</li>`; continue; }
+    end(); out += l.startsWith('## ') ? `<h2>${esc(l.slice(3))}</h2>` : `<p>${esc(l)}</p>`;
+  }
+  end(); return out;
+}
+function render(){
+  const cur = list.find(p => p.id === location.hash.slice(1)) || list[0];
+  $('nav').innerHTML = list.map(p => `<a href="#${esc(p.id)}"${p === cur ? ' aria-current="page"' : ''}>${esc(p.t)}</a>`).join('');
+  const rows = [['Үйлчилгээ үзүүлэгч', co.name], ['Улсын бүртгэлийн дугаар', co.reg], ['Хаяг', co.addr], ['Имэйл', co.email], ['Утас', site.phone], ['Ажлын цаг', site.hours]].filter(r => r[1]);
+  $('doc').innerHTML = `<h1>${esc(cur.t)}</h1>${updated ? `<p class="small">Шинэчилсэн: ${updated.toISOString().slice(0, 10)}</p>` : ''}${window.EB_LANG === 'en' ? '<p class="small">This document is available in Mongolian only.</p>' : ''}<div lang="mn">${md(cur.body)}</div>
+    ${rows.length ? `<section class="contact"><h2>Холбоо барих</h2>${rows.map(([k, v]) => `<p><span class="small">${k}</span><br><span>${esc(v)}</span></p>`).join('')}</section>` : ''}`;
+}
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+render();
+try {
+  const CDN = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [app, fs] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-firestore.js')]);
+  const db = fs.getFirestore(app.initializeApp(window.FIREBASE_CONFIG));
+  const [s, p] = await Promise.all(['site', 'policies'].map(k => fs.getDoc(fs.doc(db, 'config', k))));
+  site = s.data() || {};
+  const d = p.data() || {}; co = d.co || {}; updated = d.updatedAt?.toDate?.() || null;
+  list = window.EB_POLICIES.map(x => ({...x, ...(d.items?.[x.id] || {})}));
+  render();
+} catch(e){ console.error('Журам шинэчилж чадсангүй', e); }
+</script>
+</body>
+</html>
