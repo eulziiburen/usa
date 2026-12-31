@@ -206,6 +206,10 @@ input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0
 .linfo b{display:block;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
 .linfo .tag{flex:none;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
 .linfo.warn{background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.linfo .pnote{display:block;margin-top:6px;font-weight:600;color:var(--ink)}
+.linfo .pnote b{display:inline;font-size:inherit;color:inherit}
+.linfo .pnote.ok{color:light-dark(#15803d,#4ade80)}
+.linfo .pnote.wait{color:var(--grey);font-weight:500}
 .linfo.warn .tag{background:var(--red)}
 .calc input.need{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
 .res{background:var(--soft);border-radius:20px;padding:24px;position:sticky;top:96px}
@@ -652,7 +656,11 @@ const KG_GUESS = [
   [/watch|bracelet|ring|necklace/, .3], [/vitamin|supplement|capsule|gumm|omega|protein|витамин/, .4],
   [/serum|cream|lotion|lipstick|perfume|cologne|sunscreen|shampoo|makeup/, .3]
 ];
-let L = {key:'', mem:{}, autoShip:true, info:null, t:0};
+// L.pc: линк бүрийн автомат үнийн хариу, L.userPrice: хэрэглэгч үнийг өөрөө бичсэн бол автоматаар солихгүй
+const newL = () => ({key:'', mem:{}, autoShip:true, info:null, t:0, pc:{}, fetching:'', req:null, userPrice:false});
+let L = newL();
+// Дэлгүүрийн хуудаснаас үнэ уншдаг Vercel функц (api/price.js). GitHub Pages, localhost дээрээс ч Vercel-ийнхийг дуудна.
+const PRICE_API = (/\.vercel\.app$/i.test(location.hostname) ? '' : 'https://usa-psi-gold.vercel.app') + '/api/price';
 
 function parseLink(raw){
   raw = (raw || '').trim();
@@ -682,10 +690,54 @@ function renderLinfo(i){
   const ship = i.store && i.store.free != null
     ? (i.store.free === 0 ? 'АНУ доторх хүргэлт үнэгүй' : `$${i.store.free}-оос дээш бол АНУ доторх хүргэлт үнэгүй, доош бол ~$${i.store.fee}`)
     : 'АНУ доторх хүргэлтийг дэлгүүрийн хуудаснаас харж оруулна уу';
+  const r = i.priceRes;
+  const pnote = i.notUS ? ''
+    : L.fetching === i.key ? '<span class="pnote wait">Үнийг дэлгүүрийн хуудаснаас хайж байна…</span>'
+    : !r ? ''
+    : r.ok && (!r.currency || r.currency === 'USD') ? (+$('cPrice').value === +r.price
+      ? `<span class="pnote ok">Үнэ <b>$${esc(r.price)}</b> дэлгүүрийн хуудаснаас автоматаар орлоо. Өнгө, хэмжээ, сонголтоос хамаарч өөр байж болно, шалгана уу.</span>`
+      : `<span class="pnote">Дэлгүүрийн хуудсан дээрх үнэ <b>$${esc(r.price)}</b>.</span>`)
+    : r.ok ? `<span class="pnote">Хуудсан дээрх үнэ ${esc(r.price + ' ' + r.currency)}. Долларын үнийг оруулна уу.</span>`
+    : '<span class="pnote">Үнийг автоматаар олж чадсангүй. Дэлгүүрийн хуудаснаас харж оруулна уу.</span>';
   box.innerHTML = `<span class="tag">${esc(i.store ? i.store.n : i.host)}</span><span>
-    <b>${esc(i.name || 'Барааны нэрийг линкээс олсонгүй')}</b>
+    <b>${esc(i.title || i.name || 'Барааны нэрийг линкээс олсонгүй')}</b>
     ${i.notUS ? 'Энэ АНУ-ын дэлгүүр биш байж магадгүй. Бид зөвхөн АНУ-аас захиална.' : `${ship}. Жин ${i.guessed ? '~' + i.kg + ' кг гэж таамагласан' : 'тодорхойгүй тул 1 кг гэж тавьсан'}, засаж болно.`}
+    ${pnote}
   </span>`;
+}
+
+// Линкийн хуудаснаас үнийг автоматаар авах
+async function fetchPrice(i){
+  const key = i.key;
+  if (L.pc[key]) return applyPrice(i, L.pc[key]);
+  if (L.fetching === key) return;
+  L.req?.abort();
+  const ac = new AbortController();
+  L.req = ac; L.fetching = key;
+  renderLinfo(i);
+  let r;
+  try {
+    const res = await fetch(PRICE_API + '?url=' + encodeURIComponent(i.url), {signal:ac.signal});
+    r = await res.json();
+  } catch(e){
+    if (ac.signal.aborted) return;
+    r = {ok:false, err:'net'};
+  }
+  if (L.fetching === key) L.fetching = '';
+  L.pc[key] = r;
+  if (L.info && L.info.key === key) applyPrice(L.info, r);
+}
+function applyPrice(i, r){
+  i.priceRes = r;
+  if (r.title) i.title = r.title;
+  const usd = r.ok && (!r.currency || r.currency === 'USD') ? +r.price : 0;
+  if (usd && !L.userPrice){ $('cPrice').value = usd; st.calc.cPrice = String(usd); }
+  // Линкээс жин таамаглаж чадаагүй бол хуудасны нэрээр дахин оролдоно
+  if (r.title && !i.guessed && +$('cKg').value === i.kg){
+    const g = KG_GUESS.find(([re]) => re.test(r.title.toLowerCase()));
+    if (g){ i.kg = g[1]; i.guessed = true; $('cKg').value = g[1]; st.calc.cKg = String(g[1]); }
+  }
+  renderLinfo(i); autoShip(); renderCalc(); snap();
 }
 
 function autoShip(){
@@ -700,17 +752,21 @@ function onLink(){
   const i = parseLink($('cLink').value);
   L.info = i;
   if (i.ok && i.key !== L.key){
-    if (L.key) L.mem[L.key] = {cPrice:$('cPrice').value, cQty:$('cQty').value, cKg:$('cKg').value, cShip:$('cShip').value, a:L.autoShip};
+    if (L.key) L.mem[L.key] = {cPrice:$('cPrice').value, cQty:$('cQty').value, cKg:$('cKg').value, cShip:$('cShip').value, a:L.autoShip, u:L.userPrice};
     const m = L.mem[i.key];
-    if (m){ ['cPrice','cQty','cKg','cShip'].forEach(k => $(k).value = m[k]); L.autoShip = m.a; }
+    if (m){ ['cPrice','cQty','cKg','cShip'].forEach(k => $(k).value = m[k]); L.autoShip = m.a; L.userPrice = m.u; }
     else {
-      if (L.key){ $('cPrice').value = ''; $('cQty').value = 1; }
+      // Анхны линкээс өмнө үнийг өөрөө бичсэн бол хадгална, бусад үед хоосолж автомат үнийг хүлээнэ
+      if (L.key || !L.userPrice){ $('cPrice').value = ''; L.userPrice = false; }
+      if (L.key) $('cQty').value = 1;
       $('cKg').value = i.kg; $('cShip').value = 0; L.autoShip = true;
     }
     ['cPrice','cQty','cKg','cShip'].forEach(k => st.calc[k] = $(k).value);
     L.key = i.key;
   }
+  if (i.ok && L.pc[i.key]){ i.priceRes = L.pc[i.key]; i.title = L.pc[i.key].title || ''; }
   renderLinfo(i); autoShip(); renderCalc(); snap();
+  if (i.ok && !i.notUS && !L.pc[i.key]) fetchPrice(i);
 }
 
 function calcVals(){
@@ -731,7 +787,7 @@ function renderCalc(){
   const total = Math.ceil((g + fee + cargo + duty) / 100) * 100;
   const i = L.info;
   $('res').innerHTML = `<h3>Үнийн задаргаа</h3>
-    ${i && i.ok ? `<div class="row"><span>${esc(i.store ? i.store.n : i.host)}</span><span>${esc((i.name || '').slice(0, 28))}${(i.name || '').length > 28 ? '…' : ''}</span></div>` : ''}
+    ${i && i.ok ? (nm => `<div class="row"><span>${esc(i.store ? i.store.n : i.host)}</span><span>${esc(nm.slice(0, 28))}${nm.length > 28 ? '…' : ''}</span></div>`)(i.title || i.name || '') : ''}
     <div class="row"><span>Барааны үнэ ($${(v.usd * v.qty).toFixed(2)}${v.ship ? ' + хүргэлт $' + v.ship.toFixed(2) : ''})</span><span>${fmt(g)}</span></div>
     <div class="row"><span>Үйлчилгээний шимтгэл ${+(FEE * 100).toFixed(2)}%</span><span>${fmt(fee)}</span></div>
     <div class="row"><span>Карго (${(Math.max(.1, v.kg) * v.qty).toFixed(1)} кг × ${fmt(KG)})</span><span>${fmt(cargo)}</span></div>
@@ -884,6 +940,7 @@ $('calcForm').addEventListener('input', e => {
   st.calc[id] = e.target.value;
   if (id === 'cLink'){ clearTimeout(L.t); L.t = setTimeout(onLink, e.inputType === 'insertFromPaste' ? 0 : 500); return; }
   if (id === 'cShip') L.autoShip = false;
+  if (id === 'cPrice'){ L.userPrice = e.target.value !== ''; if (L.info?.priceRes) renderLinfo(L.info); }
   if (id === 'cPrice' || id === 'cQty') autoShip();
   renderCalc(); snap();
 });
@@ -897,10 +954,11 @@ $('calcForm').addEventListener('submit', e => {
   if (!v.usd){ $('cPrice').focus(); toast('Барааны үнийг ($) оруулна уу'); return; }
   const id = 'u' + Date.now();
   const where = i && i.ok ? (i.store ? i.store.n : i.host) : '';
-  const t = (i && i.ok && i.name) ? i.name + ' · ' + where : (where ? where + ' бараа' : 'Линкээр захиалга') + ' ($' + v.usd.toFixed(2) + ')';
+  const nm = i && i.ok ? (i.title || i.name) : '';
+  const t = nm ? nm + ' · ' + where : (where ? where + ' бараа' : 'Линкээр захиалга') + ' ($' + v.usd.toFixed(2) + ')';
   st.custom[id] = {id, cat:'link', t, link: i && i.ok ? i.url : '', usd:v.usd, mnt: Math.ceil(total / v.qty / 100) * 100};
   st.cart[id] = v.qty; st.calc = {}; e.target.reset();
-  L = {key:'', mem:{}, autoShip:true, info:null, t:0}; renderLinfo(null); renderCalc();
+  L.req?.abort(); L = newL(); renderLinfo(null); renderCalc();
   save(); renderCart(); bump(); setOpen(true); snap();
 });
 $('dfoot').addEventListener('input', e => { if (e.target.id){ st.form[e.target.id] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; snap(); } });
