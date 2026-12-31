@@ -8,12 +8,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231d6fe0'/%3E%3Cpath d='M20 7.5a10 10 0 0 0-10 10c0 7.4 10 15.5 10 15.5s10-8.1 10-15.5a10 10 0 0 0-10-10z' fill='%23fff'/%3E%3Ccircle cx='20' cy='17.5' r='4' fill='%231d6fe0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&family=Unbounded:wght@500..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f7fb,#090f1d);--card:light-dark(#fff,#101a2e);--ink:light-dark(#0b1220,#eef2f8);--navy:#0a3161;--brand:#1d6fe0;--red:#d7193a;--green:#16a34a;--grey:light-dark(#5c6677,#9aa4b5);--line:light-dark(#e3e8f0,#1f2b42);--soft:light-dark(#edf2fa,#15213a);--sh:0 1px 2px rgba(10,30,70,.05),0 8px 24px rgba(10,30,70,.07);--ok-ink:light-dark(#15803d,#4ade80);--warn-ink:light-dark(#b45309,#fbbf24)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(900px 420px at 100% -8%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%) fixed,var(--bg);color:var(--ink);font:15px/1.55 'Golos Text',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-family:Unbounded,'Golos Text',system-ui,sans-serif;font-weight:700;line-height:1.15;margin:0;letter-spacing:-.02em}
+body{margin:0;background:radial-gradient(900px 420px at 100% -8%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%) fixed,var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.1;margin:0}
 p{margin:0}
 a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card)
 header .wrap{display:flex;align-items:center;gap:14px;min-height:66px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--brand)}
 .logo svg{width:38px;height:38px}
-.logo b{font-family:Unbounded,'Golos Text',system-ui,sans-serif;font-size:20px;font-weight:800;letter-spacing:-.04em;transform:skewX(-8deg);display:inline-block}
+.logo b{font-size:22px;font-weight:900;font-stretch:125%;letter-spacing:-.03em;transform:skewX(-8deg);display:inline-block}
 .tag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand);padding:5px 11px;border-radius:999px}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--brand),var(--navy));color:#fff;font-weight:800;font-size:15px}
 .me .em{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -82,7 +82,7 @@ label.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:14
 .stat{--tone:var(--brand);padding:18px;display:flex;align-items:center;gap:14px}
 .stat .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--tone) 13%,transparent);color:var(--tone)}
 .stat .ic svg{width:22px;height:22px}
-.stat strong{display:block;font-family:Unbounded,'Golos Text',system-ui,sans-serif;font-size:clamp(18px,1.6vw,22px);font-weight:700;line-height:1.2;margin-top:2px;white-space:nowrap}
+.stat strong{display:block;font-size:clamp(20px,1.9vw,26px);font-weight:800;font-stretch:112%;line-height:1.15;margin-top:2px;white-space:nowrap}
 .t-green{--tone:var(--green)}.t-amber{--tone:#d97706}.t-violet{--tone:#7c3aed}.t-red{--tone:var(--red)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
 #pane > .bar h2{font-size:22px}
